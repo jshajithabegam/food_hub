@@ -1,0 +1,636 @@
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  .foodie-loc-picker {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 14px;
+    background: #fafafa;
+    margin-bottom: 14px;
+  }
+  .foodie-loc-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .foodie-loc-search-wrap {
+    position: relative;
+    flex: 1 1 220px;
+    min-width: 190px;
+  }
+  .foodie-loc-search-row {
+    display: flex;
+    gap: 6px;
+  }
+  .foodie-loc-search-row input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 13px;
+    background: #fff;
+  }
+  .foodie-loc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    color: #1f2937;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .foodie-loc-btn:hover {
+    background: #f3f4f6;
+    border-color: #9ca3af;
+  }
+  .foodie-loc-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .foodie-loc-btn-gps {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #be123c;
+  }
+  .foodie-loc-btn-gps:hover {
+    background: #ffe4e6;
+  }
+  .foodie-loc-btn-track {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #047857;
+  }
+  .foodie-loc-btn-track.active {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+  }
+  .foodie-loc-btn-confirm {
+    background: #e23744;
+    border-color: #e23744;
+    color: #fff;
+  }
+  .foodie-loc-btn-confirm:hover {
+    background: #c81e2b;
+  }
+  .foodie-loc-results {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+    max-height: 210px;
+    overflow-y: auto;
+    z-index: 1200;
+    display: none;
+  }
+  .foodie-loc-result-item {
+    padding: 9px 12px;
+    font-size: 12.5px;
+    color: #1f2937;
+    border-bottom: 1px solid #f3f4f6;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    background: transparent;
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+    display: block;
+  }
+  .foodie-loc-result-item:hover {
+    background: #fef2f2;
+  }
+  .foodie-loc-map-box {
+    width: 100%;
+    height: 270px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    overflow: hidden;
+    background: #eef2f6;
+    position: relative;
+    z-index: 1;
+  }
+  .foodie-loc-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .foodie-loc-coords {
+    font-size: 12px;
+    color: #4b5563;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #fff;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+  }
+  .foodie-loc-status {
+    margin-top: 8px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    display: none;
+  }
+  .foodie-loc-status.info {
+    display: block;
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+  }
+  .foodie-loc-status.success {
+    display: block;
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+  }
+  .foodie-loc-status.error {
+    display: block;
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+  }
+  @media (max-width: 640px) {
+    .foodie-loc-map-box {
+      height: 230px;
+    }
+    .foodie-loc-footer {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>
+
+<div class="foodie-loc-picker" id="foodieLocationPicker">
+  <div class="foodie-loc-toolbar">
+    <div class="foodie-loc-search-wrap">
+      <div class="foodie-loc-search-row">
+        <input type="text" id="mapSearchInput" placeholder="Search street, area, landmark in Madurai..." autocomplete="off">
+        <button type="button" class="foodie-loc-btn" id="mapSearchBtn">Search</button>
+      </div>
+      <div class="foodie-loc-results" id="mapSearchResults"></div>
+    </div>
+    <button type="button" class="foodie-loc-btn foodie-loc-btn-gps" id="useCurrentLocBtn">
+      <span>📍</span> Use My Current Location
+    </button>
+    <button type="button" class="foodie-loc-btn foodie-loc-btn-track" id="startTrackingBtn">
+      <span>📡</span> Start Live GPS
+    </button>
+    <button type="button" class="foodie-loc-btn" id="stopTrackingBtn" style="display:none; background:#fee2e2; border-color:#fecaca; color:#991b1b;">
+      <span>⏹</span> Stop Live GPS
+    </button>
+  </div>
+
+  <div id="foodieLeafletMap" class="foodie-loc-map-box"></div>
+
+  <div class="foodie-loc-footer">
+    <div class="foodie-loc-coords" id="locCoordsBadge">
+      Madurai Pin: {% if init_lat and init_lng %}{{ init_lat }}, {{ init_lng }}{% else %}9.925200, 78.119800{% endif %}
+      {% if loc_confirmed %} · Confirmed{% else %} · Click map or drag pin{% endif %}
+    </div>
+    <button type="button" class="foodie-loc-btn foodie-loc-btn-confirm" id="confirmLocationBtn">
+      <span>✓</span> Confirm Location
+    </button>
+  </div>
+
+  <div class="foodie-loc-status" id="locPickerStatus" role="status"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(function() {
+  const IS_AUTHENTICATED = {% if user.is_authenticated %}true{% else %}false{% endif %};
+  const SAVE_LOCATION_URL = "{% url 'api_save_customer_location' %}";
+  const REVERSE_GEOCODE_URL = "{% url 'api_reverse_geocode' %}";
+  const SEARCH_LOCATION_URL = "{% url 'api_search_location' %}";
+  const DEFAULT_MADURAI_LAT = 9.9252;
+  const DEFAULT_MADURAI_LNG = 78.1198;
+
+  let leafletMap = null;
+  let locationMarker = null;
+  let watchId = null;
+  let lastLiveGeocodeAt = 0;
+  let lastLiveLat = null;
+  let lastLiveLng = null;
+
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  function setStatus(msg, type) {
+    const el = document.getElementById('locPickerStatus');
+    if (!el) return;
+    if (!msg) {
+      el.className = 'foodie-loc-status';
+      el.textContent = '';
+      return;
+    }
+    el.className = 'foodie-loc-status ' + (type || 'info');
+    el.textContent = msg;
+  }
+
+  function distanceMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = function(deg) { return deg * Math.PI / 180; };
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  window.refreshFoodieMapSize = function() {
+    if (leafletMap) {
+      setTimeout(function() {
+        leafletMap.invalidateSize();
+      }, 120);
+    }
+  };
+
+  window.initFoodieLocationPicker = function(opts) {
+    opts = opts || {};
+    const latInput = document.getElementById(opts.latId || 'id_latitude');
+    const lngInput = document.getElementById(opts.lngId || 'id_longitude');
+    const confirmedInput = document.getElementById(opts.confirmedId || 'id_location_confirmed');
+    const addressInput = document.getElementById(opts.addressId || 'id_delivery_address');
+    const cityInput = document.getElementById(opts.cityId || 'id_city');
+    const coordsBadge = document.getElementById('locCoordsBadge');
+    const searchInput = document.getElementById('mapSearchInput');
+    const searchBtn = document.getElementById('mapSearchBtn');
+    const searchResults = document.getElementById('mapSearchResults');
+    const useCurrentBtn = document.getElementById('useCurrentLocBtn');
+    const startTrackBtn = document.getElementById('startTrackingBtn');
+    const stopTrackBtn = document.getElementById('stopTrackingBtn');
+    const confirmBtn = document.getElementById('confirmLocationBtn');
+    const mapContainer = document.getElementById('foodieLeafletMap');
+
+    if (!mapContainer || typeof L === 'undefined') {
+      setStatus('Map library failed to load. Please check your internet connection or enter your address manually.', 'error');
+      return;
+    }
+
+    const parsedLat = parseFloat((latInput && latInput.value) || opts.defaultLat);
+    const parsedLng = parseFloat((lngInput && lngInput.value) || opts.defaultLng);
+    const initLat = !isNaN(parsedLat) ? parsedLat : DEFAULT_MADURAI_LAT;
+    const initLng = !isNaN(parsedLng) ? parsedLng : DEFAULT_MADURAI_LNG;
+    const hasInitialPin = !isNaN(parseFloat(latInput && latInput.value)) && !isNaN(parseFloat(lngInput && lngInput.value));
+
+    if (leafletMap) {
+      leafletMap.remove();
+      leafletMap = null;
+    }
+
+    leafletMap = L.map(mapContainer, {
+      center: [initLat, initLng],
+      zoom: hasInitialPin ? 16 : 13,
+      zoomControl: true
+    });
+
+    // Permitted CARTO Voyager OpenStreetMap-compatible tile provider (avoids 403 blocks on local/webview hosts)
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      subdomains: 'abcd',
+      maxZoom: 20,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+    }).addTo(leafletMap);
+
+    locationMarker = L.marker([initLat, initLng], {
+      draggable: true,
+      title: 'Drag to adjust your delivery location'
+    }).addTo(leafletMap);
+
+    function updateBadge(lat, lng, confirmedFlag) {
+      if (!coordsBadge) return;
+      const statusText = confirmedFlag ? 'Confirmed' : 'Pending Confirm';
+      coordsBadge.textContent = 'Pin: ' + lat.toFixed(6) + ', ' + lng.toFixed(6) + ' · ' + statusText;
+    }
+
+    function applyCoordinates(lat, lng, markUnconfirmed) {
+      const fLat = Number(lat).toFixed(6);
+      const fLng = Number(lng).toFixed(6);
+      if (latInput) latInput.value = fLat;
+      if (lngInput) lngInput.value = fLng;
+      if (markUnconfirmed && confirmedInput) {
+        confirmedInput.value = 'false';
+      }
+      const isConf = confirmedInput && confirmedInput.value === 'true';
+      updateBadge(parseFloat(fLat), parseFloat(fLng), isConf);
+      locationMarker.setLatLng([parseFloat(fLat), parseFloat(fLng)]);
+    }
+
+    async function reverseGeocode(lat, lng) {
+      setStatus('Resolving street address for selected pin...', 'info');
+      try {
+        const url = REVERSE_GEOCODE_URL + '?lat=' + encodeURIComponent(lat) + '&lng=' + encodeURIComponent(lng);
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        const data = await res.json();
+        if (data.success) {
+          if (addressInput && data.address) {
+            addressInput.value = data.address;
+          }
+          if (cityInput && data.city) {
+            cityInput.value = data.city;
+          }
+          setStatus('Address updated. Click "Confirm Location" to save this delivery pin.', 'info');
+          if (typeof opts.onLocationChange === 'function') {
+            opts.onLocationChange(
+              Number(lat).toFixed(6),
+              Number(lng).toFixed(6),
+              addressInput ? addressInput.value : data.address,
+              cityInput ? cityInput.value : data.city,
+              confirmedInput && confirmedInput.value === 'true'
+            );
+          }
+        } else {
+          setStatus(data.error || 'Could not resolve exact street name. You can type your address manually below.', 'error');
+        }
+      } catch (err) {
+        setStatus('Address lookup unavailable right now. Please enter or verify your address manually.', 'error');
+      }
+    }
+
+    function movePinAndLookup(lat, lng, zoomLevel, skipPan) {
+      applyCoordinates(lat, lng, true);
+      if (!skipPan && leafletMap) {
+        leafletMap.setView([lat, lng], zoomLevel || Math.max(leafletMap.getZoom(), 16), { animate: true });
+      }
+      reverseGeocode(lat, lng);
+    }
+
+    leafletMap.on('click', function(e) {
+      movePinAndLookup(e.latlng.lat, e.latlng.lng, Math.max(leafletMap.getZoom(), 16), false);
+    });
+
+    locationMarker.on('dragend', function() {
+      const pos = locationMarker.getLatLng();
+      movePinAndLookup(pos.lat, pos.lng, Math.max(leafletMap.getZoom(), 16), true);
+    });
+
+    async function performSearch() {
+      const q = (searchInput && searchInput.value || '').trim();
+      if (q.length < 2) {
+        setStatus('Enter at least 2 characters to search in Madurai.', 'error');
+        return;
+      }
+      setStatus('Searching locations...', 'info');
+      if (searchResults) searchResults.style.display = 'none';
+      try {
+        const res = await fetch(SEARCH_LOCATION_URL + '?q=' + encodeURIComponent(q), {
+          headers: { 'Accept': 'application/json' }
+        });
+        const data = await res.json();
+        const rawItems = data.suggestions || data.results || [];
+        const items = rawItems.map(function(it) {
+          return {
+            lat: Number(it.latitude !== undefined ? it.latitude : it.lat),
+            lng: Number(it.longitude !== undefined ? it.longitude : it.lng),
+            address: it.display_name || it.address || '',
+            city: it.city || 'Madurai'
+          };
+        });
+        if (!data.success || items.length === 0) {
+          setStatus(data.error || 'No matching places found. Try a nearby Madurai area or click directly on the map.', 'error');
+          return;
+        }
+        if (items.length === 1) {
+          const item = items[0];
+          applyCoordinates(item.lat, item.lng, true);
+          leafletMap.setView([item.lat, item.lng], 16, { animate: true });
+          if (addressInput && item.address) addressInput.value = item.address;
+          if (cityInput && item.city) cityInput.value = item.city;
+          setStatus('Location selected from search. Click "Confirm Location" to save.', 'info');
+          return;
+        }
+        if (searchResults) {
+          searchResults.innerHTML = '';
+          items.forEach(function(item) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'foodie-loc-result-item';
+            btn.textContent = item.address || (item.lat + ', ' + item.lng);
+            btn.addEventListener('click', function() {
+              searchResults.style.display = 'none';
+              if (searchInput) searchInput.value = item.address || q;
+              applyCoordinates(item.lat, item.lng, true);
+              leafletMap.setView([item.lat, item.lng], 16, { animate: true });
+              if (addressInput && item.address) addressInput.value = item.address;
+              if (cityInput && item.city) cityInput.value = item.city;
+              setStatus('Location selected. Click "Confirm Location" to save.', 'info');
+            });
+            searchResults.appendChild(btn);
+          });
+          searchResults.style.display = 'block';
+          setStatus('Select a matching address from the dropdown list.', 'info');
+        }
+      } catch (err) {
+        setStatus('Search failed due to a network issue. Click on the map or use GPS instead.', 'error');
+      }
+    }
+
+    if (searchBtn) {
+      searchBtn.addEventListener('click', performSearch);
+    }
+    if (searchInput) {
+      searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          performSearch();
+        }
+      });
+    }
+    document.addEventListener('click', function(e) {
+      if (searchResults && !e.target.closest('.foodie-loc-search-wrap')) {
+        searchResults.style.display = 'none';
+      }
+    });
+
+    function formatGeoError(err) {
+      if (!err) return 'Unable to detect your location.';
+      if (err.code === 1) return 'Location permission denied. Please allow browser location access or pick a point on the map.';
+      if (err.code === 2) return 'GPS location is unavailable right now. Please select your location on the map.';
+      if (err.code === 3) return 'Location request timed out. Please try again or click your spot on the map.';
+      return err.message || 'Unable to detect your location.';
+    }
+
+    if (useCurrentBtn) {
+      useCurrentBtn.addEventListener('click', function() {
+        if (!navigator.geolocation) {
+          setStatus('Your browser does not support GPS geolocation. Please select your spot on the map.', 'error');
+          return;
+        }
+        useCurrentBtn.disabled = true;
+        setStatus('Requesting browser GPS permission...', 'info');
+        navigator.geolocation.getCurrentPosition(
+          function(pos) {
+            useCurrentBtn.disabled = false;
+            movePinAndLookup(pos.coords.latitude, pos.coords.longitude, 17, false);
+          },
+          function(err) {
+            useCurrentBtn.disabled = false;
+            setStatus(formatGeoError(err), 'error');
+          },
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+        );
+      });
+    }
+
+    function stopLiveTracking() {
+      if (watchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+      if (startTrackBtn) {
+        startTrackBtn.style.display = 'inline-flex';
+        startTrackBtn.classList.remove('active');
+      }
+      if (stopTrackBtn) {
+        stopTrackBtn.style.display = 'none';
+      }
+    }
+
+    if (startTrackBtn) {
+      startTrackBtn.addEventListener('click', function() {
+        if (!navigator.geolocation) {
+          setStatus('Your browser does not support live GPS tracking.', 'error');
+          return;
+        }
+        stopLiveTracking();
+        setStatus('Live GPS tracking requested. Waiting for GPS updates...', 'info');
+        startTrackBtn.style.display = 'none';
+        if (stopTrackBtn) stopTrackBtn.style.display = 'inline-flex';
+
+        watchId = navigator.geolocation.watchPosition(
+          function(pos) {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const now = Date.now();
+            const movedEnough = lastLiveLat === null || distanceMeters(lastLiveLat, lastLiveLng, lat, lng) >= 15;
+            applyCoordinates(lat, lng, true);
+            leafletMap.panTo([lat, lng]);
+            if (movedEnough || (now - lastLiveGeocodeAt) > 15000) {
+              lastLiveLat = lat;
+              lastLiveLng = lng;
+              lastLiveGeocodeAt = now;
+              reverseGeocode(lat, lng);
+            } else {
+              setStatus('Live GPS active: pin updated (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ').', 'info');
+            }
+          },
+          function(err) {
+            stopLiveTracking();
+            setStatus(formatGeoError(err), 'error');
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
+        );
+      });
+    }
+
+    if (stopTrackBtn) {
+      stopTrackBtn.addEventListener('click', function() {
+        stopLiveTracking();
+        setStatus('Live GPS tracking stopped. Click "Confirm Location" if you want to save this position.', 'info');
+      });
+    }
+
+    window.addEventListener('beforeunload', stopLiveTracking);
+
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', async function() {
+        const lat = latInput ? latInput.value.trim() : '';
+        const lng = lngInput ? lngInput.value.trim() : '';
+        const addr = addressInput ? addressInput.value.trim() : '';
+        const city = cityInput ? cityInput.value.trim() : '';
+
+        if (!lat || !lng) {
+          setStatus('Please click on the map or use GPS to place your delivery pin first.', 'error');
+          return;
+        }
+        if (!addr) {
+          setStatus('Please enter or detect your delivery address before confirming.', 'error');
+          if (addressInput) addressInput.focus();
+          return;
+        }
+
+        if (!IS_AUTHENTICATED) {
+          if (confirmedInput) confirmedInput.value = 'true';
+          updateBadge(parseFloat(lat), parseFloat(lng), true);
+          setStatus('Location confirmed for your new account!', 'success');
+          if (typeof opts.onLocationChange === 'function') {
+            opts.onLocationChange(lat, lng, addr, city, true);
+          }
+          return;
+        }
+
+        confirmBtn.disabled = true;
+        setStatus('Saving confirmed location to your profile...', 'info');
+        try {
+          const res = await fetch(SAVE_LOCATION_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': getCookie('csrftoken') || ''
+            },
+            body: JSON.stringify({
+              latitude: lat,
+              longitude: lng,
+              address: addr,
+              city: city
+            })
+          });
+          const data = await res.json();
+          confirmBtn.disabled = false;
+          if (res.ok && data.success) {
+            if (confirmedInput) confirmedInput.value = 'true';
+            if (latInput && data.latitude) latInput.value = data.latitude;
+            if (lngInput && data.longitude) lngInput.value = data.longitude;
+            if (addressInput && data.address) addressInput.value = data.address;
+            if (cityInput && data.city) cityInput.value = data.city;
+            updateBadge(parseFloat(data.latitude || lat), parseFloat(data.longitude || lng), true);
+            setStatus('Delivery location confirmed and saved to your profile!', 'success');
+            if (typeof opts.onLocationChange === 'function') {
+              opts.onLocationChange(
+                data.latitude || lat,
+                data.longitude || lng,
+                data.address || addr,
+                data.city || city,
+                true
+              );
+            }
+          } else {
+            setStatus(data.error || 'Could not save location. Please check address details.', 'error');
+          }
+        } catch (err) {
+          confirmBtn.disabled = false;
+          setStatus('Network error while saving location. Please try again.', 'error');
+        }
+      });
+    }
+
+    updateBadge(initLat, initLng, confirmedInput && confirmedInput.value === 'true');
+    window.refreshFoodieMapSize();
+  };
+})();
+</script>

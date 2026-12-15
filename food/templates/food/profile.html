@@ -1,0 +1,519 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account | FoodieHub – Taste of Madurai</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #e65c23;
+            --primary-dark: #c94a17;
+            --forest: #173c2e;
+            --cream: #fffaf3;
+            --card-bg: #ffffff;
+            --ink: #1f2421;
+            --muted: #6f7471;
+            --line: #ebdccf;
+            --gold: #d4a359;
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #fdfaf6;
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        .site-header {
+            background: white;
+            border-bottom: 1px solid var(--line);
+            padding: 14px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--forest);
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--primary), #f5844c);
+            color: white;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .brand span strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--forest);
+        }
+
+        .brand span small {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 22px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .btn-nav-logout {
+            padding: 7px 14px;
+            background: #fbeee7;
+            color: var(--primary-dark);
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            max-width: 1080px;
+            margin: 35px auto 60px;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: var(--forest);
+        }
+
+        .page-header p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* ALERTS */
+        .alert {
+            padding: 13px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #def7ec;
+            color: #03543f;
+            border: 1px solid #bcf0da;
+        }
+
+        .alert-error {
+            background: #fde8e8;
+            color: #b91c1c;
+            border: 1px solid #f8b4b4;
+        }
+
+        /* GRID LAYOUT */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 28px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--border-radius);
+            padding: 26px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.03);
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: var(--forest);
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f3ece4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* WALLET CARD */
+        .wallet-card {
+            background: linear-gradient(135deg, var(--forest), #0d251c);
+            color: white;
+            border-radius: var(--border-radius);
+            padding: 24px 26px;
+            box-shadow: 0 10px 25px rgba(23, 60, 46, 0.25);
+            margin-bottom: 24px;
+        }
+
+        .wallet-card small {
+            letter-spacing: 1.5px;
+            font-size: 11px;
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        .wallet-balance {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            font-weight: 700;
+            margin: 8px 0 14px;
+            color: #f7ede1;
+        }
+
+        .wallet-card p {
+            font-size: 12px;
+            color: #c8d8d0;
+            line-height: 1.5;
+        }
+
+        /* FORM ELEMENTS */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1.5px solid var(--line);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            background: #fffdf9;
+            color: var(--ink);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+
+        #profileMap {
+            height: 220px;
+            width: 100%;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid var(--line);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .save-btn:hover {
+            opacity: 0.95;
+        }
+
+        /* RECENT ITEMS */
+        .order-row {
+            padding: 12px 0;
+            border-bottom: 1px solid #f2eee8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .order-row:last-child {
+            border-bottom: none;
+        }
+
+        .order-meta strong {
+            display: block;
+            color: var(--forest);
+        }
+
+        .order-meta small {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .badge {
+            padding: 4px 9px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-confirmed { background: #dbeafe; color: #1e40af; }
+        .badge-delivered { background: #dcfce7; color: #166534; }
+        .badge-active { background: #d1fae5; color: #065f46; }
+
+        .empty-text {
+            color: var(--muted);
+            font-size: 13px;
+            padding: 12px 0;
+            text-align: center;
+        }
+
+        @media (max-width: 800px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <a href="{% url 'home' %}" class="brand">
+        <span class="brand-mark">F</span>
+        <span>
+            <strong>FoodieHub</strong>
+            <small>TASTE OF MADURAI</small>
+        </span>
+    </a>
+    <nav class="nav-links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'subscriptions' %}">Meal Plans</a>
+        <a href="{% url 'my_subscriptions' %}">Subscriptions</a>
+        <a href="{% url 'my_orders' %}">Orders</a>
+        <a href="{% url 'payments' %}">Payments</a>
+        {% if is_kitchen_staff %}
+        <a href="{% url 'kitchen_dashboard' %}" style="color:#0f766e; font-weight:700;">👨‍🍳 Kitchen</a>
+        {% endif %}
+        {% if user.is_staff or user.is_superuser %}
+        <a href="{% url 'admin_dashboard' %}" style="color:var(--primary); font-weight:700;">⚙️ Owner</a>
+        {% endif %}
+        {% include 'food/_realtime_notifications.html' %}
+        <a href="{% url 'profile' %}" style="color:var(--primary); font-weight:700;">My Account</a>
+        <a href="{% url 'logout' %}" class="btn-nav-logout">Logout</a>
+    </nav>
+</header>
+
+<main class="container">
+    <div class="page-header">
+        <h1>Welcome, {{ user.username }}</h1>
+        <p>Manage your delivery address, pinned location, subscriptions and wallet</p>
+    </div>
+
+    {% if messages %}
+    <div>
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="profile-grid">
+        <!-- LEFT COLUMN: WALLET & ORDERS -->
+        <div>
+            <!-- Wallet Card -->
+            <div class="wallet-card">
+                <small>ACCOUNT CREDIT BALANCE</small>
+                <div class="wallet-balance">₹{{ profile.credit_balance|floatformat:2 }}</div>
+                <p>Use your wallet credit for 1-click checkout on daily orders and weekly/monthly meal plan deductions.</p>
+                <div style="margin-top:14px; display:flex; gap:10px;">
+                    <a href="{% url 'wallet_topup' %}" style="background:var(--primary); color:white; padding:8px 14px; border-radius:6px; font-size:12px; font-weight:700; text-decoration:none;">+ Top Up Wallet</a>
+                    <a href="{% url 'payments' %}" style="background:rgba(255,255,255,0.18); color:white; padding:8px 14px; border-radius:6px; font-size:12px; font-weight:700; text-decoration:none;">View Passbook →</a>
+                </div>
+            </div>
+
+            <!-- Active Subscriptions Card -->
+            <div class="card">
+                <div class="card-title">
+                    <span>Active Meal Plans</span>
+                    <a href="{% url 'home' %}#plans" style="font-size:12px; color:var(--primary); font-family:sans-serif; text-decoration:none;">+ New Plan</a>
+                </div>
+                {% for sub in active_subscriptions %}
+                <div class="order-row">
+                    <div class="order-meta">
+                        <strong>{{ sub.plan.name }}</strong>
+                        <small>Ends {{ sub.end_date }} · {{ sub.remaining_meals }} meals left</small>
+                    </div>
+                    <span class="badge badge-active">{{ sub.status }}</span>
+                </div>
+                {% empty %}
+                <p class="empty-text">No active subscriptions right now. <a href="{% url 'home' %}#plans" style="color:var(--primary);">Explore Plans</a></p>
+                {% endfor %}
+            </div>
+
+            <!-- Recent Orders Card -->
+            <div class="card">
+                <div class="card-title">
+                    <span>Recent Orders</span>
+                    <a href="{% url 'home' %}#menu" style="font-size:12px; color:var(--primary); font-family:sans-serif; text-decoration:none;">Order Food</a>
+                </div>
+                {% for ord in recent_orders %}
+                <div class="order-row">
+                    <div class="order-meta">
+                        <strong>Order #{{ ord.order_number }}</strong>
+                        <small>{{ ord.order_date }} · ₹{{ ord.total_amount }}</small>
+                    </div>
+                    <span class="badge badge-{{ ord.status|lower }}">{{ ord.status }}</span>
+                </div>
+                {% empty %}
+                <p class="empty-text">You haven't placed any orders yet. <a href="{% url 'home' %}#menu" style="color:var(--primary);">Order Now</a></p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: UPDATE ADDRESS & MAP PIN -->
+        <div>
+            <div class="card">
+                <div class="card-title">
+                    <span>Delivery Location & Profile</span>
+                </div>
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="{{ form.phone_number.id_for_label }}">Registered Mobile Number</label>
+                        {{ form.phone_number }}
+                        {% for error in form.phone_number.errors %}
+                        <p style="color:red; font-size:12px;">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.city.id_for_label }}">City</label>
+                        {{ form.city }}
+                        {% for error in form.city.errors %}
+                        <p style="color:red; font-size:12px;">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.address.id_for_label }}">Delivery Address</label>
+                        {{ form.address }}
+                        {% for error in form.address.errors %}
+                        <p style="color:red; font-size:12px;">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+
+                    {{ form.latitude }}
+                    {{ form.longitude }}
+                    {{ form.location_confirmed }}
+
+                    {% include 'food/_location_picker.html' with init_lat=profile.latitude init_lng=profile.longitude loc_confirmed=profile.location_confirmed %}
+
+                    <button type="submit" class="save-btn">Update Delivery Details ✓</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer style="background:#19241c; color:#fff; padding:45px 6% 25px; margin-top:60px; border-top:1px solid rgba(255,255,255,0.08);">
+    <div style="max-width:1080px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:35px; margin-bottom:30px;">
+        <div>
+            <a href="{% url 'home' %}" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:white;">
+                <span style="width:36px; height:36px; background:#e65c23; color:white; border-radius:50%; display:grid; place-items:center; font-family:'Playfair Display',serif; font-weight:700; font-size:18px;">F</span>
+                <span>
+                    <strong style="display:block; font-family:'Playfair Display',serif; font-size:18px;">FoodieHub</strong>
+                    <small style="font-size:9px; letter-spacing:1.5px; color:#ff9466; font-weight:700;">TASTE OF MADURAI</small>
+                </span>
+            </a>
+            <p style="margin-top:12px; font-size:13px; color:#c2d1c6; line-height:1.7;">
+                Homely flavours, authentic Madurai spice blends, fresh daily cooking, and doorstep delivery across Madurai city.
+            </p>
+        </div>
+        <div>
+            <h4 style="font-size:14px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">Contact Details</h4>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7; margin-bottom:8px;">
+                📍 <strong>Business Address:</strong><br>
+                Jaihindpuram, Madurai, Tamil Nadu, India
+            </p>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7;">
+                📞 <strong>Direct Kitchen Contact:</strong><br>
+                <a href="tel:6382787365" style="color:#ff9466; font-weight:700; font-size:15px; text-decoration:none;">6382787365</a>
+            </p>
+        </div>
+        <div>
+            <h4 style="font-size:14px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">Kitchen Hours</h4>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7;">
+                Monday – Sunday: 7:00 AM – 10:30 PM<br>
+                Doorstep delivery across Madurai: Periyar, Simmakkal, Anna Nagar, KK Nagar, Goripalayam &amp; Jaihindpuram.
+            </p>
+        </div>
+    </div>
+    <div style="max-width:1080px; margin:0 auto; padding-top:18px; border-top:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12px; color:#8f9f93;">
+        <span>Copyright &copy; 2026 FoodieHub – Taste of Madurai. All rights reserved.</span>
+        <span>📍 Jaihindpuram, Madurai &nbsp;|&nbsp; 📞 <a href="tel:6382787365" style="color:#ff9466; font-weight:700; text-decoration:none;">6382787365</a></span>
+    </div>
+</footer>
+
+<script>
+    if (typeof window.initFoodieLocationPicker === 'function') {
+        window.initFoodieLocationPicker({
+            latId: 'id_latitude',
+            lngId: 'id_longitude',
+            confirmedId: 'id_location_confirmed',
+            addressId: 'id_address',
+            cityId: 'id_city',
+            defaultLat: "{{ profile.latitude|default:'9.9252' }}",
+            defaultLng: "{{ profile.longitude|default:'78.1198' }}"
+        });
+    }
+</script>
+
+</body>
+</html>

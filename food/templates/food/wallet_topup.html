@@ -1,0 +1,475 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Up Wallet | FoodieHub – Taste of Madurai</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #e65c23;
+            --primary-dark: #c94a17;
+            --forest: #173c2e;
+            --cream: #fffaf3;
+            --card-bg: #ffffff;
+            --ink: #1f2421;
+            --muted: #6f7471;
+            --line: #ebdccf;
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #fdfaf6;
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        .site-header {
+            background: white;
+            border-bottom: 1px solid var(--line);
+            padding: 14px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--forest);
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            background: var(--primary);
+            color: white;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .brand-text strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            line-height: 1.1;
+        }
+
+        .brand-text small {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto 60px;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+        }
+
+        .card-header {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .card-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            color: var(--forest);
+            margin-bottom: 6px;
+        }
+
+        .card-header p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .balance-banner {
+            background: #f0f7f3;
+            border: 1px solid #c2e2d0;
+            border-radius: 10px;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .balance-banner span {
+            font-size: 13px;
+            color: #173c2e;
+            font-weight: 600;
+        }
+
+        .balance-banner strong {
+            font-size: 20px;
+            color: #047857;
+        }
+
+        .presets-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .preset-btn {
+            background: #faf6f0;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 12px 8px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--forest);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover, .preset-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--ink);
+        }
+
+        .amount-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 16px;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--forest);
+        }
+
+        .amount-input {
+            width: 100%;
+            padding: 14px 14px 14px 40px;
+            border: 2px solid var(--line);
+            border-radius: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            font-family: inherit;
+            color: var(--forest);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .amount-input:focus {
+            border-color: var(--primary);
+        }
+
+        .method-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 26px;
+        }
+
+        .method-card {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .method-card:hover {
+            border-color: var(--primary);
+        }
+
+        .method-card input[type="radio"] {
+            accent-color: var(--primary);
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-dark);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <a href="{% url 'home' %}" class="brand">
+            <span class="brand-mark">F</span>
+            <span class="brand-text">
+                <strong>FoodieHub</strong>
+                <small>TASTE OF MADURAI</small>
+            </span>
+        </a>
+        <nav class="nav-links" style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
+            <a href="{% url 'home' %}" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">Home</a>
+            <a href="{% url 'home' %}#menu" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">Menu</a>
+            <a href="{% url 'subscriptions' %}" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">Meal Plans</a>
+            <a href="{% url 'my_orders' %}" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">Orders</a>
+            <a href="{% url 'payments' %}" style="text-decoration:none; color:var(--primary); font-size:14px; font-weight:700;">Wallet</a>
+            <a href="{% url 'profile' %}" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">👤 Account</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <span style="font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--primary); font-weight:700;">SECURE WALLET TOP-UP</span>
+                <h1>Add Money to FoodieHub Wallet</h1>
+                <p>Use your wallet for instant 1-click payments on meals and daily orders with 0% extra fees.</p>
+            </div>
+
+            <div class="balance-banner">
+                <span>Current Balance:</span>
+                <strong>₹{{ summary.wallet_balance|floatformat:2 }}</strong>
+            </div>
+
+            {% if messages %}
+            <div style="margin-bottom:16px;">
+                {% for message in messages %}
+                <div style="padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:8px; background:#fde8e8; color:#b91c1c; border:1px solid #f8b4b4;">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if step == 'checkout' and razorpay_order %}
+            <div style="background:#fffaf3; border:1px solid var(--line); border-radius:12px; padding:20px; text-align:center;">
+                <h3 style="font-family:'Playfair Display',serif; color:var(--forest); margin-bottom:8px;">Complete Top-Up via Razorpay</h3>
+                <p style="font-size:14px; color:var(--muted); margin-bottom:16px;">
+                    Amount: <strong style="color:var(--forest);">₹{{ amount|floatformat:2 }}</strong> · Razorpay Order: <code>{{ razorpay_order.order_id }}</code>
+                </p>
+                <div id="rzpTopupStatus" style="display:none; padding:10px; border-radius:8px; font-size:13px; margin-bottom:14px;"></div>
+                <button type="button" id="launchRzpTopupBtn" class="btn-submit">Pay ₹{{ amount|floatformat:0 }} with Razorpay →</button>
+            </div>
+            <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+            <script>
+                (function () {
+                    function getCookie(name) {
+                        const val = document.cookie.split('; ').find(r => r.startsWith(name + '='));
+                        return val ? decodeURIComponent(val.split('=')[1]) : '';
+                    }
+                    const btn = document.getElementById('launchRzpTopupBtn');
+                    const statusEl = document.getElementById('rzpTopupStatus');
+                    function showMsg(m, err) {
+                        statusEl.style.display = 'block';
+                        statusEl.style.background = err ? '#fde8e8' : '#def7ec';
+                        statusEl.style.color = err ? '#b91c1c' : '#03543f';
+                        statusEl.textContent = m;
+                    }
+                    function openRzp() {
+                        const rzp = new Razorpay({
+                            key: "{{ razorpay_order.key_id|escapejs }}",
+                            amount: "{{ razorpay_order.amount_paise }}",
+                            currency: "{{ razorpay_order.currency|default:'INR' }}",
+                            name: "FoodieHub Wallet Top-Up",
+                            order_id: "{{ razorpay_order.order_id|escapejs }}",
+                            theme: { color: "#e65c23" },
+                            handler: async function (resp) {
+                                const fd = new FormData();
+                                fd.append('razorpay_order_id', resp.razorpay_order_id);
+                                fd.append('razorpay_payment_id', resp.razorpay_payment_id);
+                                fd.append('razorpay_signature', resp.razorpay_signature);
+                                fd.append('purpose', 'topup');
+                                fd.append('internal_payment_id', "{{ topup_payment_id|default:''|escapejs }}");
+                                fd.append('amount', "{{ amount }}");
+                                const v = await fetch("{% url 'verify_payment' %}", {
+                                    method: 'POST',
+                                    headers: { 'X-CSRFToken': getCookie('csrftoken') },
+                                    body: fd
+                                });
+                                const vd = await v.json();
+                                if (vd.status === 'success') window.location.href = vd.redirect_url || "{% url 'payments' %}";
+                                else showMsg(vd.message || 'Verification failed.', true);
+                            },
+                            modal: {
+                                ondismiss: function () {
+                                    showMsg('Top-up popup closed before payment completed. You can retry anytime.', true);
+                                }
+                            }
+                        });
+                        rzp.on('payment.failed', async function (resp) {
+                            const fd = new FormData();
+                            fd.append('razorpay_order_id', (resp.error && resp.error.metadata && resp.error.metadata.order_id) || "{{ razorpay_order.order_id|escapejs }}");
+                            fd.append('razorpay_payment_id', (resp.error && resp.error.metadata && resp.error.metadata.payment_id) || '');
+                            fd.append('error_description', (resp.error && resp.error.description) || 'Top-up payment failed');
+                            await fetch("{% url 'razorpay_payment_failed' %}", {
+                                method: 'POST',
+                                headers: { 'X-CSRFToken': getCookie('csrftoken') },
+                                body: fd
+                            }).catch(() => {});
+                            showMsg('Payment failed: ' + ((resp.error && resp.error.description) || 'Gateway error'), true);
+                        });
+                        rzp.open();
+                    }
+                    if (btn) btn.addEventListener('click', openRzp);
+                })();
+            </script>
+            {% else %}
+            <form method="POST" action="{% url 'wallet_topup' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="checkout">
+
+                <span class="presets-label">Choose a Top-Up Amount:</span>
+                <div class="preset-grid">
+                    <button type="button" class="preset-btn" onclick="setAmount(100)">₹100</button>
+                    <button type="button" class="preset-btn active" onclick="setAmount(250)">₹250</button>
+                    <button type="button" class="preset-btn" onclick="setAmount(500)">₹500</button>
+                    <button type="button" class="preset-btn" onclick="setAmount(1000)">₹1,000</button>
+                </div>
+
+                <div class="input-group">
+                    <label for="amount">Or Enter Custom Amount (₹50 - ₹25,000):</label>
+                    <div class="amount-input-wrap">
+                        <span class="currency-symbol">₹</span>
+                        <input
+                            type="number"
+                            id="amount"
+                            name="amount"
+                            class="amount-input"
+                            value="250"
+                            min="50"
+                            max="25000"
+                            step="10"
+                            required>
+                    </div>
+                </div>
+
+                <span class="presets-label">Select Payment Gateway:</span>
+                <div class="method-options">
+                    <label class="method-card">
+                        <input type="radio" name="payment_method" value="razorpay" checked>
+                        <div>
+                            <strong>Razorpay / UPI / QR Code / NetBanking</strong>
+                            <div style="font-size:12px; color:var(--muted);">GPay, PhonePe, Paytm, BHIM UPI & Cards</div>
+                        </div>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    Proceed to Add ₹250 →
+                </button>
+            </form>
+            {% endif %}
+
+            <a href="{% url 'payments' %}" class="back-link">Cancel and return to Financial Dashboard</a>
+        </div>
+    </div>
+
+<footer style="background:#19241c; color:#fff; padding:45px 6% 25px; margin-top:60px; border-top:1px solid rgba(255,255,255,0.08);">
+    <div style="max-width:620px; margin:0 auto; display:grid; grid-template-columns:1fr; gap:25px; margin-bottom:25px; text-align:center;">
+        <div>
+            <a href="{% url 'home' %}" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:white; justify-content:center;">
+                <span style="width:36px; height:36px; background:#e65c23; color:white; border-radius:50%; display:grid; place-items:center; font-family:'Playfair Display',serif; font-weight:700; font-size:18px;">F</span>
+                <span>
+                    <strong style="display:block; font-family:'Playfair Display',serif; font-size:18px;">FoodieHub</strong>
+                    <small style="font-size:9px; letter-spacing:1.5px; color:#ff9466; font-weight:700;">TASTE OF MADURAI</small>
+                </span>
+            </a>
+            <p style="margin-top:10px; font-size:13px; color:#c2d1c6; line-height:1.7;">
+                📍 Jaihindpuram, Madurai, Tamil Nadu, India &nbsp;•&nbsp; 📞 <a href="tel:6382787365" style="color:#ff9466; font-weight:700; text-decoration:none;">6382787365</a>
+            </p>
+        </div>
+    </div>
+    <div style="max-width:620px; margin:0 auto; padding-top:14px; border-top:1px solid rgba(255,255,255,0.1); text-align:center; font-size:12px; color:#8f9f93;">
+        <span>Copyright &copy; 2026 FoodieHub – Taste of Madurai. All rights reserved.</span>
+    </div>
+</footer>
+
+    <script>
+        function setAmount(val) {
+            const input = document.getElementById('amount');
+            input.value = val;
+
+            document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            updateSubmitButton(val);
+        }
+
+        document.getElementById('amount').addEventListener('input', function(e) {
+            updateSubmitButton(e.target.value);
+            document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+        });
+
+        function updateSubmitButton(val) {
+            const btn = document.getElementById('submitBtn');
+            const num = parseFloat(val) || 0;
+            btn.textContent = `Proceed to Add ₹${num.toFixed(0)} →`;
+        }
+    </script>
+</body>
+</html>

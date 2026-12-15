@@ -1,0 +1,853 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | FoodieHub – Taste of Madurai</title>
+
+    <!-- Google Fonts -->
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #e65c23;
+            --primary-dark: #c94a17;
+            --forest: #173c2e;
+            --cream: #fffaf3;
+            --card-bg: #ffffff;
+            --ink: #1f2421;
+            --muted: #6f7471;
+            --line: #ebdccf;
+            --gold: #d4a359;
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #fdfaf6;
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        .site-header {
+            background: white;
+            border-bottom: 1px solid var(--line);
+            padding: 14px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--forest);
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--primary), #f5844c);
+            color: white;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .brand span strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--forest);
+        }
+
+        .brand span small {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 35px auto 70px;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: var(--forest);
+        }
+
+        .page-header p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* ALERTS */
+        .alert {
+            padding: 13px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .alert-error { background: #fde8e8; color: #b91c1c; border: 1px solid #f8b4b4; }
+        .alert-success { background: #def7ec; color: #03543f; border: 1px solid #bcf0da; }
+        .alert-warning { background: #fef08a; color: #854d0e; border: 1px solid #fde047; }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--border-radius);
+            padding: 26px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.03);
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: var(--forest);
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f3ece4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+            color: #374151;
+        }
+
+        .form-input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--line);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            background: #fffdf9;
+            color: var(--ink);
+            transition: all 0.2s;
+        }
+
+        .form-input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+
+        /* RADIO TILES FOR PAYMENT MODE */
+        .radio-tiles {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .radio-tile {
+            border: 1.5px solid var(--line);
+            border-radius: 9px;
+            padding: 14px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #fffdf9;
+            transition: all 0.2s;
+        }
+
+        .radio-tile:hover {
+            border-color: var(--primary);
+            background: #fffbfa;
+        }
+
+        .radio-tile input[type="radio"] {
+            margin-top: 4px;
+            accent-color: var(--primary);
+        }
+
+        .radio-tile-body strong {
+            display: block;
+            font-size: 14px;
+            color: var(--forest);
+            margin-bottom: 2px;
+        }
+
+        .radio-tile-body p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        #checkoutMap {
+            height: 220px;
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 8px;
+            border: 1px solid var(--line);
+        }
+
+        /* SUMMARY */
+        .summary-card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--border-radius);
+            padding: 26px;
+            position: sticky;
+            top: 90px;
+        }
+
+        .mini-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f6f2eb;
+            font-size: 13px;
+        }
+
+        .mini-item-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mini-item-left span {
+            font-weight: 600;
+            color: var(--forest);
+        }
+
+        .mini-item-left small {
+            color: var(--muted);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #4b5563;
+        }
+
+        .summary-row.total-row {
+            border-top: 2px dashed var(--line);
+            padding-top: 15px;
+            margin-top: 15px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--forest);
+        }
+
+        .place-order-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 18px;
+            box-shadow: 0 5px 18px rgba(230, 92, 35, 0.35);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .place-order-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 7px 24px rgba(230, 92, 35, 0.45);
+        }
+
+        @media (max-width: 800px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <a href="{% url 'home' %}" class="brand">
+        <span class="brand-mark">F</span>
+        <span>
+            <strong>FoodieHub</strong>
+            <small>TASTE OF MADURAI</small>
+        </span>
+    </a>
+    <nav class="nav-links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'home' %}#menu">Menu</a>
+        <a href="{% url 'subscriptions' %}">Meal Plans</a>
+        <a href="{% url 'cart' %}">Cart ({{ cart.total_quantity }})</a>
+        <a href="{% url 'my_orders' %}">My Orders</a>
+        <a href="{% url 'payments' %}">Wallet</a>
+        <a href="{% url 'profile' %}">👤 {{ user.username }}</a>
+        {% include 'food/_realtime_notifications.html' %}
+    </nav>
+</header>
+
+<main class="container">
+    <div class="page-header">
+        <h1>Checkout & Order Confirmation</h1>
+        <p>Review delivery doorstep, select payment mode, and place your order</p>
+    </div>
+
+    {% if messages %}
+    <div>
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" id="checkoutForm">
+        {% csrf_token %}
+
+        <div class="checkout-grid">
+            <!-- LEFT COLUMN: FORM DETAILS -->
+            <div>
+                <!-- 1. FULFILMENT & DATE -->
+                <div class="card">
+                    <h2 class="card-title">1. Receiving Food & Schedule</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="order_date">Food Date</label>
+                            <input type="date" name="order_date" id="order_date" class="form-input" value="{{ today }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="fulfilment">Receive Food Via</label>
+                            <select name="fulfilment" id="fulfilment" class="form-input">
+                                <option value="delivery" selected>🛵 Home Delivery</option>
+                                <option value="pickup">🏪 Kitchen Self Pickup (No Delivery Fee)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. DELIVERY ADDRESS & LIVE MAP -->
+                <div class="card" id="addressCard">
+                    <div class="card-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <span>2. Delivery Address &amp; Pinned Location</span>
+                        <button type="button" id="toggleChangeLocationBtn" style="background:#fff7ee; color:var(--primary-dark); border:1px solid #fed7aa; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">
+                            📍 Change Location
+                        </button>
+                    </div>
+
+                    <div id="savedLocationSummary" style="background:#faf6f0; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:13px;">
+                        <div style="font-weight:700; color:var(--forest); margin-bottom:3px;">Saved Delivery Location:</div>
+                        <div id="summaryAddressText">{{ profile.address }}, {{ profile.city }}</div>
+                        <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">
+                            Coordinates: <span id="summaryCoordsText">{{ profile.latitude|default:'9.925200' }}, {{ profile.longitude|default:'78.119800' }}</span>
+                            {% if profile.location_confirmed %}<span id="summaryConfirmedFlag" style="color:#03543f; font-weight:700;"> · ✓ Confirmed</span>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone_number">Contact Mobile Number</label>
+                            <input type="text" name="phone_number" id="phone_number" class="form-input" value="{{ profile.phone_number }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="delivery_city">City</label>
+                            <input type="text" name="delivery_city" id="delivery_city" class="form-input" value="{{ profile.city }}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="delivery_address">Doorstep Address / Landmark</label>
+                        <textarea name="delivery_address" id="delivery_address" rows="3" class="form-input" required>{{ profile.address }}</textarea>
+                    </div>
+
+                    <input type="hidden" name="delivery_latitude" id="delivery_latitude" value="{{ profile.latitude|default:'9.925200' }}">
+                    <input type="hidden" name="delivery_longitude" id="delivery_longitude" value="{{ profile.longitude|default:'78.119800' }}">
+                    <input type="hidden" name="location_confirmed" id="location_confirmed" value="{% if profile.location_confirmed %}true{% else %}false{% endif %}">
+
+                    <div id="checkoutLocationPickerWrap" style="{% if profile.location_confirmed and profile.latitude and profile.longitude %}display:none;{% endif %}">
+                        {% include 'food/_location_picker.html' with init_lat=profile.latitude init_lng=profile.longitude loc_confirmed=profile.location_confirmed %}
+                    </div>
+                </div>
+
+                <!-- 3. PAYMENT MODE & METHOD -->
+                <div class="card">
+                    <h2 class="card-title">3. Payment & Billing Option</h2>
+
+                    <label style="margin-bottom:10px;">Select Payment Mode:</label>
+                    <div class="radio-tiles">
+                        <!-- Daily Payment -->
+                        <label class="radio-tile">
+                            <input type="radio" name="payment_mode" value="daily" checked>
+                            <div class="radio-tile-body">
+                                <strong>Daily Order Payment</strong>
+                                <p>Standard daily order. Pay today via Cash on Delivery or Online UPI.</p>
+                            </div>
+                        </label>
+
+                        <!-- Meal Subscription Deduction -->
+                        {% if active_subscription %}
+                        <label class="radio-tile" style="border-color:#16a34a; background:#f0fdf4;">
+                            <input type="radio" name="payment_mode" value="subscription">
+                            <div class="radio-tile-body">
+                                <strong style="color:#15803d;">Meal Subscription Plan Deduction</strong>
+                                <p>Covered by your active <b>{{ active_subscription.plan.name }}</b> ({{ active_subscription.remaining_meals }} meals remaining). No daily charges!</p>
+                            </div>
+                        </label>
+                        {% else %}
+                        <label class="radio-tile" style="opacity:0.6; cursor:not-allowed;">
+                            <input type="radio" name="payment_mode" value="subscription" disabled>
+                            <div class="radio-tile-body">
+                                <strong>Meal Subscription (No active plan)</strong>
+                                <p>Subscribe to a Weekly or Monthly plan to enable automated daily meal deductions.</p>
+                            </div>
+                        </label>
+                        {% endif %}
+
+                        <!-- Account Wallet Balance -->
+                        {% if wallet_balance > 0 %}
+                        <label class="radio-tile">
+                            <input type="radio" name="payment_mode" value="credit">
+                            <div class="radio-tile-body">
+                                <strong>Wallet Credit Balance</strong>
+                                <p>Deduct directly from your available FoodieHub wallet balance (Available: <b>₹{{ wallet_balance|floatformat:2 }}</b>).</p>
+                            </div>
+                        </label>
+                        {% endif %}
+                    </div>
+
+                    <div id="paymentMethodGroup" class="form-group" style="margin-top:20px;">
+                        <label for="payment_method">Payment Method</label>
+                        <select name="payment_method" id="payment_method" class="form-input">
+                            <option value="cash" selected>💵 Cash on Delivery / Pickup</option>
+                            <option value="online">💳 Razorpay (UPI, Debit/Credit Card, NetBanking)</option>
+                        </select>
+                        <small id="razorpayMethodsNote" style="display:none; color:#03543f; margin-top:6px; font-weight:600;">
+                            🔒 Supports UPI (GPay / PhonePe / Paytm), Debit &amp; Credit Cards, NetBanking &amp; Wallets via official Razorpay Checkout.
+                        </small>
+                    </div>
+
+                    <div id="razorpayStatusBox" style="display:none; padding:12px 14px; border-radius:10px; margin-bottom:14px; font-size:13px;"></div>
+
+                    <div class="form-group">
+                        <label for="notes">Kitchen / Delivery Instructions (Optional)</label>
+                        <textarea name="notes" id="notes" rows="2" class="form-input" placeholder="e.g. Less spicy, extra sambar, please call on arrival"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: ORDER SUMMARY -->
+            <div>
+                <div class="summary-card">
+                    <h2 class="card-title">Order Items ({{ cart.total_quantity }})</h2>
+
+                    <div style="max-height:300px; overflow-y:auto; margin-bottom:15px;">
+                        {% for item in cart.items %}
+                        <div class="mini-item" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid #f4ece4;">
+                            <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
+                                <img src="{{ item.image_url }}" alt="{{ item.name }}" style="width:48px; height:48px; object-fit:cover; border-radius:8px; border:1px solid var(--line); flex-shrink:0;">
+                                <div class="mini-item-left" style="min-width:0;">
+                                    <span style="display:block; font-weight:700; color:var(--forest); font-size:13.5px;">{{ item.name }}</span>
+                                    <small style="color:var(--muted); font-size:12px;">₹{{ item.price|floatformat:0 }} × {{ item.quantity }}</small>
+                                </div>
+                            </div>
+                            <strong style="font-size:14px; color:var(--forest); white-space:nowrap;">₹{{ item.line_total|floatformat:0 }}</strong>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Items Subtotal</span>
+                        <strong>₹{{ cart.subtotal|floatformat:2 }}</strong>
+                    </div>
+
+                    <div class="summary-row" id="deliveryRow">
+                        <span>Delivery Charge</span>
+                        {% if cart.delivery_fee == 0 %}
+                        <strong style="color:#15803d;">FREE</strong>
+                        {% else %}
+                        <strong id="deliveryDisplay">₹{{ cart.delivery_fee|floatformat:2 }}</strong>
+                        {% endif %}
+                    </div>
+
+                    <div class="summary-row total-row">
+                        <span>Grand Total</span>
+                        <span id="grandTotalDisplay">₹{{ cart.total|floatformat:2 }}</span>
+                    </div>
+
+                    <button type="submit" id="placeOrderSubmitBtn" class="place-order-btn">
+                        Confirm & Place Order →
+                    </button>
+
+                    <div style="text-align:center; margin-top:14px;">
+                        <a href="{% url 'cart' %}" style="color:var(--muted); font-size:12px; text-decoration:none;">
+                            ← Edit Items in Cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+
+<footer style="background:#19241c; color:#fff; padding:45px 6% 25px; margin-top:60px; border-top:1px solid rgba(255,255,255,0.08);">
+    <div style="max-width:1100px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:35px; margin-bottom:30px;">
+        <div>
+            <a href="{% url 'home' %}" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:white;">
+                <span style="width:36px; height:36px; background:#e65c23; color:white; border-radius:50%; display:grid; place-items:center; font-family:'Playfair Display',serif; font-weight:700; font-size:18px;">F</span>
+                <span>
+                    <strong style="display:block; font-family:'Playfair Display',serif; font-size:18px;">FoodieHub</strong>
+                    <small style="font-size:9px; letter-spacing:1.5px; color:#ff9466; font-weight:700;">TASTE OF MADURAI</small>
+                </span>
+            </a>
+            <p style="margin-top:12px; font-size:13px; color:#c2d1c6; line-height:1.7;">
+                Homely flavours, authentic Madurai spice blends, fresh daily cooking, and doorstep delivery across Madurai city.
+            </p>
+        </div>
+        <div>
+            <h4 style="font-size:14px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">Contact Details</h4>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7; margin-bottom:8px;">
+                📍 <strong>Business Address:</strong><br>
+                Jaihindpuram, Madurai, Tamil Nadu, India
+            </p>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7;">
+                📞 <strong>Direct Kitchen Contact:</strong><br>
+                <a href="tel:6382787365" style="color:#ff9466; font-weight:700; font-size:15px; text-decoration:none;">6382787365</a>
+            </p>
+        </div>
+        <div>
+            <h4 style="font-size:14px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">Kitchen Hours</h4>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7;">
+                Monday – Sunday: 7:00 AM – 10:30 PM<br>
+                Doorstep delivery across Madurai: Periyar, Simmakkal, Anna Nagar, KK Nagar, Goripalayam &amp; Jaihindpuram.
+            </p>
+        </div>
+    </div>
+    <div style="max-width:1100px; margin:0 auto; padding-top:18px; border-top:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12px; color:#8f9f93;">
+        <span>Copyright &copy; 2026 FoodieHub – Taste of Madurai. All rights reserved.</span>
+        <span>📍 Jaihindpuram, Madurai &nbsp;|&nbsp; 📞 <a href="tel:6382787365" style="color:#ff9466; font-weight:700; text-decoration:none;">6382787365</a></span>
+    </div>
+</footer>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    if (typeof window.initFoodieLocationPicker === 'function') {
+        window.initFoodieLocationPicker({
+            latId: 'delivery_latitude',
+            lngId: 'delivery_longitude',
+            confirmedId: 'location_confirmed',
+            addressId: 'delivery_address',
+            cityId: 'delivery_city',
+            defaultLat: "{{ profile.latitude|default:'9.9252' }}",
+            defaultLng: "{{ profile.longitude|default:'78.1198' }}",
+            onLocationChange: function (lat, lng, addr, city) {
+                const sAddr = document.getElementById('summaryAddressText');
+                const sCoords = document.getElementById('summaryCoordsText');
+                if (sAddr && addr) sAddr.textContent = addr + (city ? ', ' + city : '');
+                if (sCoords) sCoords.textContent = lat + ', ' + lng;
+            }
+        });
+    }
+
+    const changeLocBtn = document.getElementById('toggleChangeLocationBtn');
+    const pickerWrap = document.getElementById('checkoutLocationPickerWrap');
+    if (changeLocBtn && pickerWrap) {
+        changeLocBtn.addEventListener('click', function () {
+            const isHidden = pickerWrap.style.display === 'none';
+            pickerWrap.style.display = isHidden ? 'block' : 'none';
+            changeLocBtn.textContent = isHidden ? '✕ Hide Map' : '📍 Change Location';
+            if (isHidden && typeof window.refreshFoodieMapSize === 'function') {
+                setTimeout(window.refreshFoodieMapSize, 150);
+            }
+        });
+    }
+
+    // Fulfilment change (Pickup vs Delivery)
+    const fulfilmentSelect = document.getElementById('fulfilment');
+    const addressCard = document.getElementById('addressCard');
+    const deliveryDisplay = document.getElementById('deliveryDisplay');
+    const grandTotalDisplay = document.getElementById('grandTotalDisplay');
+    const subtotal = parseFloat("{{ cart.subtotal }}");
+    const originalDeliveryFee = parseFloat("{{ cart.delivery_fee }}");
+
+    fulfilmentSelect.addEventListener('change', function() {
+        if (this.value === 'pickup') {
+            addressCard.style.display = 'none';
+            if (deliveryDisplay) deliveryDisplay.textContent = 'FREE';
+            grandTotalDisplay.textContent = '₹' + subtotal.toFixed(2);
+        } else {
+            addressCard.style.display = 'block';
+            if (deliveryDisplay) deliveryDisplay.textContent = '₹' + originalDeliveryFee.toFixed(2);
+            grandTotalDisplay.textContent = '₹' + (subtotal + originalDeliveryFee).toFixed(2);
+            if (typeof window.refreshFoodieMapSize === 'function') {
+                setTimeout(window.refreshFoodieMapSize, 150);
+            }
+        }
+    });
+
+    // Toggle Payment Method when Subscription or Credit mode is chosen
+    const paymentModeRadios = document.querySelectorAll('input[name="payment_mode"]');
+    const paymentMethodGroup = document.getElementById('paymentMethodGroup');
+    const paymentMethodSelect = document.getElementById('payment_method');
+    const submitBtn = document.getElementById('placeOrderSubmitBtn');
+    const rzpStatusBox = document.getElementById('razorpayStatusBox');
+
+    function updateSubmitBtnText() {
+        const activeMode = document.querySelector('input[name="payment_mode"]:checked')?.value || 'daily';
+        const rzpNote = document.getElementById('razorpayMethodsNote');
+        if (activeMode === 'daily' && paymentMethodSelect && paymentMethodSelect.value === 'online') {
+            submitBtn.textContent = 'Pay Now →';
+            if (rzpNote) rzpNote.style.display = 'block';
+        } else {
+            submitBtn.textContent = 'Confirm & Place Order →';
+            if (rzpNote) rzpNote.style.display = 'none';
+        }
+    }
+
+    paymentModeRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'subscription' || this.value === 'credit') {
+                paymentMethodGroup.style.display = 'none';
+            } else {
+                paymentMethodGroup.style.display = 'block';
+            }
+            updateSubmitBtnText();
+        });
+    });
+    if (paymentMethodSelect) {
+        paymentMethodSelect.addEventListener('change', updateSubmitBtnText);
+    }
+
+    // Razorpay Checkout Integration
+    const checkoutForm = document.getElementById('checkoutForm');
+    let pendingOrderNumber = null;
+
+    function getCsrfToken() {
+        const el = checkoutForm.querySelector('input[name="csrfmiddlewaretoken"]');
+        return el ? el.value : '';
+    }
+
+    function showRazorpayMsg(html, isErr) {
+        if (!rzpStatusBox) return;
+        rzpStatusBox.style.display = 'block';
+        rzpStatusBox.style.background = isErr ? '#fde8e8' : '#def7ec';
+        rzpStatusBox.style.color = isErr ? '#b91c1c' : '#03543f';
+        rzpStatusBox.style.border = isErr ? '1px solid #f8b4b4' : '1px solid #bcf0da';
+        rzpStatusBox.innerHTML = html;
+    }
+
+    function launchRazorpayModal(data) {
+        if (typeof Razorpay === 'undefined') {
+            showRazorpayMsg('Razorpay SDK failed to load. Please check your internet connection and retry.', true);
+            return;
+        }
+        pendingOrderNumber = data.order_number;
+        const options = {
+            key: data.key_id,
+            amount: data.amount_paise,
+            currency: data.currency || 'INR',
+            name: 'FoodieHub – Taste of Madurai',
+            description: 'Order #' + data.order_number,
+            order_id: data.razorpay_order_id,
+            prefill: {
+                name: data.customer_name || '',
+                contact: data.phone_number || ''
+            },
+            theme: { color: '#e65c23' },
+            handler: async function (response) {
+                showRazorpayMsg('Verifying payment signature with server...', false);
+                const formData = new FormData();
+                formData.append('razorpay_order_id', response.razorpay_order_id);
+                formData.append('razorpay_payment_id', response.razorpay_payment_id);
+                formData.append('razorpay_signature', response.razorpay_signature);
+                formData.append('order_number', data.order_number);
+                formData.append('purpose', 'order');
+
+                try {
+                    const verifyRes = await fetch("{% url 'verify_payment' %}", {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCsrfToken(),
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: formData
+                    });
+                    const vData = await verifyRes.json();
+                    if (vData.status === 'success' && vData.redirect_url) {
+                        try { localStorage.removeItem("foodiehub_cart"); } catch (e) {}
+                        window.location.href = vData.redirect_url;
+                    } else {
+                        showRazorpayMsg((vData.message || 'Payment verification failed.') + ` <button type="button" onclick="retryCheckoutPayment('${data.order_number}')" style="margin-left:8px; padding:5px 10px; background:#e65c23; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:700;">Retry Payment</button>`, true);
+                    }
+                } catch (e) {
+                    showRazorpayMsg('Error verifying payment. Please check My Orders or retry.', true);
+                }
+            },
+            modal: {
+                ondismiss: function () {
+                    showRazorpayMsg(`Payment popup closed before completion. Order #${data.order_number} is saved as Pending (no stock deducted). <button type="button" onclick="retryCheckoutPayment('${data.order_number}')" style="margin-left:8px; padding:5px 10px; background:#e65c23; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:700;">Retry Payment</button>`, true);
+                }
+            }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.on('payment.failed', async function (resp) {
+            const fd = new FormData();
+            fd.append('razorpay_order_id', (resp.error && resp.error.metadata && resp.error.metadata.order_id) || data.razorpay_order_id);
+            fd.append('razorpay_payment_id', (resp.error && resp.error.metadata && resp.error.metadata.payment_id) || '');
+            fd.append('error_description', (resp.error && resp.error.description) || 'Payment failed');
+            fd.append('order_number', data.order_number);
+            await fetch("{% url 'razorpay_payment_failed' %}", {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCsrfToken(), 'X-Requested-With': 'XMLHttpRequest' },
+                body: fd
+            }).catch(() => {});
+            showRazorpayMsg(`Payment failed: ${(resp.error && resp.error.description) || 'Gateway error'}. <button type="button" onclick="retryCheckoutPayment('${data.order_number}')" style="margin-left:8px; padding:5px 10px; background:#e65c23; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:700;">Retry Payment</button>`, true);
+        });
+        rzp.open();
+    }
+
+    window.retryCheckoutPayment = async function (orderNum) {
+        try {
+            const res = await fetch(`/payments/retry/${orderNum}/?format=json`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCsrfToken(), 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            const data = await res.json();
+            if (data.success) {
+                launchRazorpayModal(data);
+            } else {
+                showRazorpayMsg(data.error || 'Could not retry payment.', true);
+            }
+        } catch (err) {
+            showRazorpayMsg('Network error retrying payment.', true);
+        }
+    };
+
+    if (checkoutForm) {
+        checkoutForm.addEventListener('submit', async function (e) {
+            const fulfilmentVal = fulfilmentSelect ? fulfilmentSelect.value : 'delivery';
+            if (fulfilmentVal === 'delivery') {
+                const addrEl = document.getElementById('delivery_address');
+                const confEl = document.getElementById('location_confirmed');
+                const addrVal = addrEl ? addrEl.value.trim() : '';
+                const isConfirmed = confEl && confEl.value === 'true';
+
+                if (!addrVal || !isConfirmed) {
+                    e.preventDefault();
+                    if (pickerWrap) {
+                        pickerWrap.style.display = 'block';
+                        if (changeLocBtn) changeLocBtn.textContent = '✕ Hide Map';
+                        if (typeof window.refreshFoodieMapSize === 'function') {
+                            setTimeout(window.refreshFoodieMapSize, 150);
+                        }
+                    }
+                    showRazorpayMsg('Please select your delivery point on the map and click "Confirm Location" before placing a Home Delivery order.', true);
+                    if (rzpStatusBox) rzpStatusBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+            }
+
+            const activeMode = document.querySelector('input[name="payment_mode"]:checked')?.value || 'daily';
+            if (activeMode !== 'daily' || !paymentMethodSelect || paymentMethodSelect.value !== 'online') {
+                return; // Standard COD / Wallet / Subscription submit
+            }
+            e.preventDefault();
+            if (pendingOrderNumber) {
+                await window.retryCheckoutPayment(pendingOrderNumber);
+                return;
+            }
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Initializing Razorpay...';
+            try {
+                const formData = new FormData(checkoutForm);
+                const res = await fetch("{% url 'checkout' %}?format=json", {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: formData
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    showRazorpayMsg(data.error || 'Checkout validation failed.', true);
+                    return;
+                }
+                if (data.razorpay_required) {
+                    launchRazorpayModal(data);
+                } else if (data.redirect_url) {
+                    window.location.href = data.redirect_url;
+                }
+            } catch (err) {
+                showRazorpayMsg('Error starting Razorpay checkout. Please try again.', true);
+            } finally {
+                submitBtn.disabled = false;
+                updateSubmitBtnText();
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

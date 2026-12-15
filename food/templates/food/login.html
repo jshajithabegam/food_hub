@@ -1,0 +1,285 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login | FoodieHub – Taste of Madurai</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #e65c23;
+            --primary-dark: #c94a17;
+            --forest: #173c2e;
+            --cream: #fffaf3;
+            --card-bg: #ffffff;
+            --ink: #1f2421;
+            --muted: #6f7471;
+            --line: #ebdccf;
+            --border-radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #fdf6ee;
+            background-image: radial-gradient(#e65c2310 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 40px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: var(--border-radius);
+            box-shadow: 0 15px 45px rgba(230, 92, 35, 0.08);
+            padding: 38px 32px;
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--forest);
+        }
+
+        .brand-badge {
+            width: 46px;
+            height: 46px;
+            background: linear-gradient(135deg, var(--primary), #f5844c);
+            color: white;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 22px;
+            box-shadow: 0 6px 15px rgba(230, 92, 35, 0.3);
+        }
+
+        .brand-text strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: var(--forest);
+        }
+
+        .brand-text small {
+            font-size: 9px;
+            letter-spacing: 1.8px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            margin-top: 14px;
+            color: var(--forest);
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .alert-error {
+            background: #fde8e8;
+            color: #b91c1c;
+            border: 1px solid #f8b4b4;
+        }
+
+        .alert-success {
+            background: #def7ec;
+            color: #03543f;
+            border: 1px solid #bcf0da;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+            color: #374151;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1.5px solid var(--line);
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 14px;
+            background: #fffdfa;
+            color: var(--ink);
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(230, 92, 35, 0.12);
+        }
+
+        .field-error {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 4px 14px rgba(230, 92, 35, 0.35);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(230, 92, 35, 0.45);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .auth-footer a {
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-wrapper">
+    <div class="brand-header">
+        <a href="{% url 'home' %}" class="brand-logo">
+            <span class="brand-badge">F</span>
+            <span class="brand-text">
+                <strong>FoodieHub</strong>
+                <small>TASTE OF MADURAI</small>
+            </span>
+        </a>
+        <h1>Welcome Back</h1>
+        <p class="subtitle">Log in to view your orders, subscriptions and wallet</p>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if is_already_logged_in %}
+    <div style="background:#def7ec; border:1px solid #bcf0da; border-radius:10px; padding:16px 18px; margin-bottom:24px; text-align:center;">
+        <div style="font-size:14px; color:#03543f; margin-bottom:12px;">
+            ✓ You are currently signed in as <strong>{{ current_user.username }}</strong>
+        </div>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <a href="{% url 'profile' %}" style="background:var(--forest); color:white; padding:8px 16px; border-radius:6px; font-size:13px; font-weight:700; text-decoration:none;">
+                Go to My Account →
+            </a>
+            <a href="{% url 'logout' %}" style="background:#fde8e8; color:#9b1c1c; padding:8px 16px; border-radius:6px; font-size:13px; font-weight:700; text-decoration:none;">
+                Logout
+            </a>
+        </div>
+        <div style="font-size:12px; color:#047857; margin-top:10px;">
+            Or log in to a different account below:
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">Username or Registered Mobile Number</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}
+            <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}
+            <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="submit-btn">Sign In / Login →</button>
+    </form>
+
+    <div class="auth-footer">
+        New customer? <a href="{% url 'register' %}">Create Account</a> &nbsp;•&nbsp; <a href="{% url 'home' %}">Back to Home</a>
+        <div style="margin-top:14px; font-size:12px; color:#888;">
+            📍 Jaihindpuram, Madurai, Tamil Nadu, India &nbsp;•&nbsp; 📞 <a href="tel:6382787365" style="color:var(--primary); font-weight:700; text-decoration:none;">6382787365</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

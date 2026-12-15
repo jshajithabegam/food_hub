@@ -1,0 +1,813 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FoodieHub - Taste of Madurai</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Django CSS -->
+    <link rel="stylesheet" href="{% static 'food/css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="site-header">
+
+        <a href="#home" class="brand">
+            <span class="brand-mark">F</span>
+
+            <span>
+                <strong>FoodieHub</strong>
+                <small>TASTE OF MADURAI</small>
+            </span>
+        </a>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="#home">Home</a>
+            <a href="#menu">Our Menu</a>
+            <a href="{% url 'subscriptions' %}">Meal Plans</a>
+            <a href="#reviews">Reviews</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'my_subscriptions' %}">Subscriptions</a>
+                <a href="{% url 'my_orders' %}">Orders</a>
+                <a href="{% url 'payments' %}">Payments</a>
+                {% if is_kitchen_staff %}
+                    <a href="{% url 'kitchen_dashboard' %}" style="color:#0f766e; font-weight:700;">👨‍🍳 Kitchen</a>
+                {% endif %}
+                {% if user.is_staff or user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}" style="color:var(--primary); font-weight:700;">⚙️ Owner</a>
+                {% endif %}
+                <a href="{% url 'profile' %}">👤 {{ user.username }} (₹{{ wallet_balance|floatformat:0 }})</a>
+                <a href="{% url 'logout' %}">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+            <a href="#contact">Contact</a>
+        </nav>
+
+        <div style="display:flex; align-items:center; gap:10px;">
+            {% if user.is_authenticated %}
+                {% include 'food/_realtime_notifications.html' %}
+                <a href="{% url 'profile' %}" style="background:#fdf2eb; color:var(--terracotta); padding:9px 15px; border-radius:20px; font-size:13px; font-weight:700; text-decoration:none; border:1px solid #fed7aa; display:inline-flex; align-items:center; gap:5px;">
+                    👤 {{ user.username }}
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}" style="background:var(--terracotta); color:white; padding:9px 18px; border-radius:20px; font-size:13px; font-weight:700; text-decoration:none; box-shadow:0 3px 10px rgba(230,92,35,0.25); display:inline-block;">
+                    Login
+                </a>
+            {% endif %}
+
+            <button class="cart-open" id="cartOpen" type="button">
+                Cart
+                <b id="cartCount">0</b>
+            </button>
+
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation">
+                ☰
+            </button>
+        </div>
+
+    </header>
+
+    {% if messages %}
+    <div style="max-width:1100px; margin:15px auto -10px; padding:0 20px;">
+        {% for message in messages %}
+        <div style="padding:12px 18px; border-radius:8px; font-size:14px; margin-bottom:10px; background:#def7ec; color:#03543f; border:1px solid #bcf0da;">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+
+    <!-- MAIN CONTENT -->
+
+    <main>
+
+        <!-- HERO SECTION -->
+
+        <section class="hero" id="home">
+
+            <div class="hero-copy">
+
+                <span class="eyebrow">
+                    HOMEMADE | FRESH | MADURAI
+                </span>
+
+                <h1>
+                    A little taste of
+                    <br>
+                    <em>home, every day.</em>
+                </h1>
+
+                <p>
+                    Enjoy comforting South Indian favourites,
+                    freshly prepared and delivered with love.
+                </p>
+
+                <a href="#menu" class="primary-btn">
+                    Explore Today's Menu
+                    <span>→</span>
+                </a>
+
+                <div class="hero-notes">
+                    <span>Freshly Prepared</span>
+                    <span>Local Flavours</span>
+                    <span>Easy Ordering</span>
+                </div>
+
+            </div>
+
+            <div class="hero-art">
+
+                <div class="hero-circle"></div>
+
+                <img
+                    src="/static/food/images/hero-food.png"
+                    alt="Traditional South Indian Food"
+                >
+
+                <div class="hero-sticker">
+                    <strong>Made with</strong>
+                    <span>Love</span>
+                </div>
+
+                <div class="hero-caption">
+                    The comfort of a home-cooked meal
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOD MENU SECTION -->
+
+        <section class="menu-section section-wrap" id="menu">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="eyebrow">WHAT'S COOKING?</span>
+                    <h2>Explore Our Menu</h2>
+                </div>
+
+                <p>
+                    Simple ingredients. Familiar flavours.
+                    <br>
+                    Made fresh for you.
+                </p>
+
+            </div>
+
+
+            <!-- CATEGORY FILTERS & SEARCH -->
+            <div class="menu-toolbar">
+                <div class="category-list">
+                    <button class="category active" data-category="All" type="button">All Items</button>
+                    {% for cat in categories %}
+                    <button class="category" data-category="{{ cat.name }}" type="button">{{ cat.name }}</button>
+                    {% endfor %}
+                </div>
+
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                    <!-- SEARCH -->
+                    <label class="search-box">
+                        <span>🔍</span>
+                        <input
+                            type="search"
+                            id="foodSearch"
+                            placeholder="Search dishes (Dosa, Parotta, Meals)..."
+                            aria-label="Search dishes"
+                        >
+                    </label>
+
+                    <!-- SORT BY PRICE -->
+                    <select id="priceSort" class="category" style="cursor:pointer; padding:10px 16px;" aria-label="Sort dishes by price">
+                        <option value="default">Sort: Default</option>
+                        <option value="low-to-high">Price: Low to High</option>
+                        <option value="high-to-low">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="menu-intro">
+                <span>FRESH FROM OUR MADURAI KITCHEN ({{ foods.count }} DISHES)</span>
+                <span>AUTHENTIC HOME-STYLE RECIPES · ALL PRICES IN INR</span>
+            </div>
+
+            <!-- DYNAMIC FOOD CARDS FROM SQLITE -->
+            <div class="food-grid" id="foodGrid">
+                {% for food in foods %}
+                <article class="food-card"
+                         data-id="{{ food.id }}"
+                         data-category="{{ food.category.name }}"
+                         data-name="{{ food.name|lower }}"
+                         data-desc="{{ food.description|lower }}"
+                         data-price="{{ food.price }}">
+                    <div class="food-image">
+                        <img src="{{ food.display_image_url }}" alt="{{ food.name }}" loading="lazy">
+                        {% if food.tag %}
+                        <span class="hero-sticker" style="top:10px; right:10px; width:70px; height:70px; transform:rotate(6deg); background:rgba(23,60,46,0.92); border:1px solid #d4a359;">
+                            <strong style="font-size:9px; color:#f6cf8a;">{{ food.tag }}</strong>
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="food-details">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span class="food-category">{{ food.category.name }}</span>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <span class="food-rating-pill" style="font-size:11px; font-weight:700; color:#b45309; background:#fef3c7; border:1px solid #fde68a; padding:2px 7px; border-radius:6px; display:inline-flex; align-items:center; gap:2px;">
+                                    <span style="color:#d97706;">★</span> {{ food.average_rating }}
+                                    <small style="font-size:9px; color:#92400e; font-weight:600;">({{ food.reviews_count }})</small>
+                                </span>
+                                {% if food.is_vegetarian %}
+                                <span style="font-size:11px; font-weight:700; color:#15803d; background:#dcfce7; padding:2px 8px; border-radius:5px;">🌱 Veg</span>
+                                {% else %}
+                                <span style="font-size:11px; font-weight:700; color:#b91c1c; background:#fee2e2; padding:2px 8px; border-radius:5px;">🍗 Non-Veg</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <h3>{{ food.name }}</h3>
+                        <p>{{ food.description }}</p>
+
+                        <div style="margin:6px 0 10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            {% if food.is_out_of_stock %}
+                            <span class="stock-status-pill" style="font-size:11px; font-weight:700; color:#b91c1c; background:#fee2e2; padding:3px 9px; border-radius:6px;">Currently Out of Stock</span>
+                            {% elif food.is_low_stock %}
+                            <span class="stock-status-pill" style="font-size:11px; font-weight:700; color:#b45309; background:#fef3c7; border:1px solid #fde68a; padding:3px 9px; border-radius:6px;">Only {{ food.available_stock }} left</span>
+                            {% else %}
+                            <span class="stock-status-pill" style="font-size:11px; font-weight:700; color:#15803d; background:#dcfce7; padding:3px 9px; border-radius:6px;">In Stock ({{ food.available_stock }})</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="food-bottom">
+                            <span class="food-price">₹{{ food.price|floatformat:0 }}</span>
+                            {% if food.is_out_of_stock %}
+                            <button
+                                class="add-cart-btn"
+                                type="button"
+                                disabled
+                                style="opacity:0.55; cursor:not-allowed; background:#9ca3af;"
+                                data-id="{{ food.id }}"
+                                data-name="{{ food.name }}"
+                                data-price="{{ food.price }}"
+                                data-stock="0"
+                                data-image="{{ food.display_image_url }}"
+                                data-category="{{ food.category.name }}">
+                                Out of Stock
+                            </button>
+                            {% else %}
+                            <button
+                                class="add-cart-btn"
+                                type="button"
+                                data-id="{{ food.id }}"
+                                data-name="{{ food.name }}"
+                                data-price="{{ food.price }}"
+                                data-stock="{{ food.available_stock }}"
+                                data-image="{{ food.display_image_url }}"
+                                data-category="{{ food.category.name }}">
+                                Add to Cart +
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+                {% empty %}
+                <p class="no-results">No dishes available. Run <code>python manage.py seed_food_data</code> to populate dishes.</p>
+                {% endfor %}
+            </div>
+
+            <!-- NO RESULTS MESSAGE -->
+            <p class="no-results" id="noResults" hidden>
+                No dishes found matching your search. Try another dish name or select "All Items".
+            </p>
+
+        </section>
+
+        <!-- SUBSCRIPTION PLANS DYNAMICALLY FROM SQLITE -->
+        <section class="plans-section" id="plans">
+            <div class="section-wrap">
+                <div class="section-heading light-heading">
+                    <div>
+                        <span class="eyebrow">MAKE EVERY DAY DELICIOUS</span>
+                        <h2>Meal Plans Made Easy</h2>
+                    </div>
+                    <p>
+                        Choose a plan that fits your routine.
+                        <br>
+                        Fresh home-cooked food delivered every single day without the daily cooking hassle.
+                    </p>
+                </div>
+
+                <div class="plans-grid">
+                    {% for plan in plans %}
+                    <article class="plan-card {% if plan.badge %}featured-plan{% endif %}">
+                        {% if plan.badge %}
+                        <span class="plan-ribbon">{{ plan.badge }}</span>
+                        {% endif %}
+                        <span class="plan-icon">0{{ forloop.counter }}</span>
+                        <h3>{{ plan.name }}</h3>
+                        <p>{{ plan.description }}</p>
+
+                        <div style="margin:16px 0; font-size:26px; font-weight:800; color:var(--white);">
+                            ₹{{ plan.price|floatformat:0 }}
+                            <small style="font-size:13px; font-weight:400; opacity:0.85;">/ {{ plan.duration_days }} days ({{ plan.total_meals }} meals)</small>
+                        </div>
+
+                        <ul style="list-style:none; padding:0; margin:0 0 22px; font-size:12px; line-height:1.9; color:#f0f7f3; text-align:left;">
+                            {% for feature in plan.get_features_list %}
+                            <li>✓ {{ feature }}</li>
+                            {% endfor %}
+                        </ul>
+
+                        <a
+                            href="{% url 'subscribe_plan' plan.id %}"
+                            class="plan-btn"
+                            style="text-decoration:none; display:inline-block; text-align:center;">
+                            Subscribe to {{ plan.name }} →
+                        </a>
+                    </article>
+                    {% empty %}
+                    <p style="color:white; text-align:center;">No subscription plans active right now.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+
+        <!-- WHY FOODIEHUB -->
+
+        <section class="promise-section section-wrap">
+
+            <div>
+
+                <span class="eyebrow">WHY FOODIEHUB?</span>
+
+                <h2>
+                    Good Food Brings
+                    <br>
+                    <em>People Together.</em>
+                </h2>
+
+            </div>
+
+
+            <div class="promise-items">
+
+                <article>
+
+                    <span>01</span>
+
+                    <div>
+                        <h3>Fresh Ingredients</h3>
+
+                        <p>
+                            Thoughtfully prepared with
+                            everyday ingredients.
+                        </p>
+                    </div>
+
+                </article>
+
+
+                <article>
+
+                    <span>02</span>
+
+                    <div>
+                        <h3>Homestyle Cooking</h3>
+
+                        <p>
+                            Comforting flavours inspired
+                            by Madurai kitchens.
+                        </p>
+                    </div>
+
+                </article>
+
+
+                <article>
+
+                    <span>03</span>
+
+                    <div>
+                        <h3>Easy Ordering</h3>
+
+                        <p>
+                            Choose your meal and make
+                            ordering simple.
+                        </p>
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- CONTACT US SECTION -->
+        <section class="contact-section section-wrap" id="contact">
+            <div class="contact-card">
+                <div class="contact-info">
+                    <span class="eyebrow">CONTACT US</span>
+                    <h2>We'd Love to Hear From You</h2>
+                    <p>
+                        Authentic Madurai homestyle food cooked fresh and delivered hot. Have a question about our menu, daily meal subscriptions, or catering? Get in touch with our kitchen team today!
+                    </p>
+
+                    <div class="contact-details-grid">
+                        <div class="contact-item">
+                            <span class="contact-icon">📍</span>
+                            <div>
+                                <strong>Kitchen & Business Address</strong>
+                                <address>Jaihindpuram, Madurai, Tamil Nadu, India</address>
+                            </div>
+                        </div>
+
+                        <div class="contact-item">
+                            <span class="contact-icon">📞</span>
+                            <div>
+                                <strong>Phone & WhatsApp Orders</strong>
+                                <div>
+                                    <a href="tel:6382787365" class="phone-link">6382787365</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="contact-item">
+                            <span class="contact-icon">⏰</span>
+                            <div>
+                                <strong>Operating Hours</strong>
+                                <span>Monday – Sunday: 7:00 AM – 10:30 PM</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-action-box">
+                    <h3>Quick Order & Support</h3>
+                    <p>Have an enquiry or want to order directly? Tap the button below to connect with us instantly.</p>
+                    <a href="tel:6382787365" class="call-btn">
+                        📞 Call 6382787365
+                    </a>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- =========================================
+             FOOD RATING & CUSTOMER REVIEWS SECTION
+        ========================================= -->
+        <section class="reviews-section section-wrap" id="reviews">
+
+            <div class="reviews-header">
+                <span class="eyebrow">CUSTOMER RATINGS & REVIEWS</span>
+                <h2>Taste That Speaks for Itself</h2>
+                <p>Authentic feedback from verified customers who have experienced our homestyle Madurai food.</p>
+            </div>
+
+            <!-- 1. OVERALL RATINGS & SCORECARD -->
+            <div class="rating-summary-card">
+                <div class="rating-big-score">
+                    <div class="big-rating-number">{{ avg_rating|floatformat:1 }}</div>
+                    <div class="stars-display">
+                        ★★★★★
+                    </div>
+                    <div class="rating-count-text">
+                        Average Food Quality Score
+                    </div>
+                    <div class="verified-badge">
+                        ✓ Based on {{ total_reviews }} Verified Review{{ total_reviews|pluralize }}
+                    </div>
+                </div>
+
+                <!-- Star Distribution Breakdown -->
+                <div class="rating-bars">
+                    <div class="bar-row">
+                        <span class="bar-label">5 Stars</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ star_percentages.5 }}%;"></div>
+                        </div>
+                        <span class="bar-count">{{ star_counts.5 }}</span>
+                    </div>
+
+                    <div class="bar-row">
+                        <span class="bar-label">4 Stars</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ star_percentages.4 }}%;"></div>
+                        </div>
+                        <span class="bar-count">{{ star_counts.4 }}</span>
+                    </div>
+
+                    <div class="bar-row">
+                        <span class="bar-label">3 Stars</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ star_percentages.3 }}%;"></div>
+                        </div>
+                        <span class="bar-count">{{ star_counts.3 }}</span>
+                    </div>
+
+                    <div class="bar-row">
+                        <span class="bar-label">2 Stars</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ star_percentages.2 }}%;"></div>
+                        </div>
+                        <span class="bar-count">{{ star_counts.2 }}</span>
+                    </div>
+
+                    <div class="bar-row">
+                        <span class="bar-label">1 Star</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ star_percentages.1 }}%;"></div>
+                        </div>
+                        <span class="bar-count">{{ star_counts.1 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. REVIEW SUBMISSION CARD (STRICTLY RESTRICTED TO CUSTOMERS WITH DELIVERED ORDERS) -->
+            <div class="review-action-card">
+                {% if can_review %}
+                <!-- Eligible Verified Customer Form -->
+                <h3 class="review-form-title">Rate Your FoodieHub Experience</h3>
+                <p class="review-form-sub">As a verified customer who has received food from us, your review helps Madurai food lovers choose the best dishes!</p>
+
+                <form method="POST" action="{% url 'submit_review' %}">
+                    {% csrf_token %}
+
+                    <div class="star-rating-widget">
+                        <span style="font-size:13px; font-weight:700; color:var(--forest);">Your Rating:</span>
+                        <div class="stars-selector">
+                            <input type="radio" id="star5" name="rating" value="5" checked onchange="updateStarHint(5)"><label for="star5" title="5 Stars">★</label>
+                            <input type="radio" id="star4" name="rating" value="4" onchange="updateStarHint(4)"><label for="star4" title="4 Stars">★</label>
+                            <input type="radio" id="star3" name="rating" value="3" onchange="updateStarHint(3)"><label for="star3" title="3 Stars">★</label>
+                            <input type="radio" id="star2" name="rating" value="2" onchange="updateStarHint(2)"><label for="star2" title="2 Stars">★</label>
+                            <input type="radio" id="star1" name="rating" value="1" onchange="updateStarHint(1)"><label for="star1" title="1 Star">★</label>
+                        </div>
+                        <span id="starHint" class="rating-hint-text">5 Stars – Excellent!</span>
+                    </div>
+
+                    <div class="review-form-grid">
+                        <div class="review-input-group">
+                            <label for="foodItemSelect">Select Dish Reviewed (Optional):</label>
+                            <select id="foodItemSelect" name="food_item" class="review-input">
+                                <option value="">-- General FoodieHub Service & Taste --</option>
+                                {% for dish in user_ordered_dishes %}
+                                <option value="{{ dish.id }}">🍛 {{ dish.name }} (₹{{ dish.price|floatformat:0 }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="review-input-group">
+                            <label for="reviewHeadline">Headline / Summary:</label>
+                            <input type="text" id="reviewHeadline" name="headline" class="review-input" placeholder="e.g. Delicious hot parottas, just like home!" required>
+                        </div>
+                    </div>
+
+                    <div class="review-input-group" style="margin-bottom:18px;">
+                        <label for="reviewComment">Detailed Review Comments:</label>
+                        <textarea id="reviewComment" name="comment" rows="3" class="review-input" placeholder="Tell us about the flavour, freshness, packaging, and delivery time..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-submit-review">
+                        Submit Verified Review ✓
+                    </button>
+                </form>
+
+                {% elif user.is_authenticated %}
+                <!-- Logged in, but has not received food yet -->
+                <div class="review-locked-box">
+                    <div class="locked-info">
+                        <h4>🔒 Review Submission Restricted to Verified Buyers</h4>
+                        <p>Only customers who have ordered and received their food (Delivered status) from FoodieHub are eligible to leave ratings and reviews. Place an order to unlock your review privileges!</p>
+                    </div>
+                    <a href="#menu" class="btn-order-unlock">Order Food to Review →</a>
+                </div>
+
+                {% else %}
+                <!-- Guest / Not Logged In -->
+                <div class="review-locked-box">
+                    <div class="locked-info">
+                        <h4>🔒 Customer Reviews Verification</h4>
+                        <p>To ensure 100% genuine feedback, only customers who have ordered and received food from FoodieHub can submit reviews. Sign in to check your eligibility.</p>
+                    </div>
+                    <a href="{% url 'login' %}?next=/#reviews" class="btn-order-unlock">Sign In to Review →</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- 3. CUSTOMER REVIEWS GRID -->
+            <div class="reviews-grid">
+                {% for rev in reviews %}
+                <article class="review-card">
+                    <div>
+                        <div class="review-card-top">
+                            <div class="reviewer-meta">
+                                <div class="reviewer-avatar">
+                                    {{ rev.user.username|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <div class="reviewer-name">{{ rev.user.username }}</div>
+                                    <div class="reviewer-badge">✓ Verified FoodieHub Customer</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if rev.food_item %}
+                        <span class="dish-badge">🍛 {{ rev.food_item.name }}</span>
+                        {% else %}
+                        <span class="dish-badge">🍽️ Homestyle Meal Experience</span>
+                        {% endif %}
+
+                        <div class="review-stars">
+                            {% for i in rev.stars_range %}★{% endfor %}{% for i in rev.empty_stars_range %}☆{% endfor %}
+                        </div>
+
+                        <h4 class="review-headline">"{{ rev.headline }}"</h4>
+                        <p class="review-comment">{{ rev.comment }}</p>
+                    </div>
+
+                    <div class="review-date">
+                        Reviewed on {{ rev.created_at|date:"d M Y" }}
+                    </div>
+                </article>
+                {% empty %}
+                <div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--text); background:white; border-radius:12px; border:1px solid var(--border);">
+                    <p>No customer reviews yet. Be the first to order and share your feedback!</p>
+                </div>
+                {% endfor %}
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <div class="footer-inner">
+
+            <div class="footer-col">
+                <a href="#home" class="brand footer-brand">
+                    <span class="brand-mark">F</span>
+                    <span>
+                        <strong>FoodieHub</strong>
+                        <small>TASTE OF MADURAI</small>
+                    </span>
+                </a>
+                <p style="margin-top:14px;">
+                    Homely flavours, made with love in Madurai. Delicious breakfast, hearty lunch, comforting dinner and monthly meal subscriptions.
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Contact Details</h4>
+                <p>
+                    📍 <strong>Address:</strong><br>
+                    Jaihindpuram, Madurai, Tamil Nadu, India
+                </p>
+                <p>
+                    📞 <strong>Phone:</strong><br>
+                    <a href="tel:6382787365" class="footer-phone">6382787365</a>
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Kitchen Hours</h4>
+                <p>Monday – Sunday</p>
+                <p>7:00 AM – 10:30 PM</p>
+                <p style="color:#8f9f93; font-size:12px;">Fast doorstep delivery across Madurai city.</p>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>Copyright © 2026 FoodieHub – Taste of Madurai. All rights reserved.</span>
+            <span>📍 Jaihindpuram, Madurai | 📞 <a href="tel:6382787365" style="color:inherit; text-decoration:none;">6382787365</a></span>
+        </div>
+
+    </footer>
+
+
+    <!-- CART OVERLAY -->
+
+    <div class="overlay" id="overlay"></div>
+
+
+    <!-- CART DRAWER -->
+
+    <aside
+        class="cart-drawer"
+        id="cartDrawer"
+        aria-label="Shopping cart"
+        aria-hidden="true">
+
+        <div class="cart-header">
+
+            <div>
+                <span class="eyebrow">YOUR ORDER</span>
+                <h2>Your Cart</h2>
+            </div>
+
+            <button
+                id="cartClose"
+                class="icon-btn"
+                type="button"
+                aria-label="Close cart">
+                ×
+            </button>
+
+        </div>
+
+
+        <div class="cart-items" id="cartItems">
+
+            <p class="empty-cart">
+                Your cart is waiting for something delicious.
+            </p>
+
+        </div>
+
+
+        <div class="cart-footer">
+
+            <div class="total-line">
+                <span>Total</span>
+                <strong id="cartTotal">₹0</strong>
+            </div>
+
+            <button
+                id="checkoutBtn"
+                class="primary-btn checkout-btn"
+                type="button">
+
+                Proceed to Checkout
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- FLOATING CART ACTION BAR (Mobile & Desktop) -->
+    <div class="floating-cart-bar" id="floatingCartBar" onclick="openCart()">
+        <div class="float-cart-info">
+            <span class="float-cart-icon">🛒</span>
+            <div>
+                <strong id="floatCartCount">0 items</strong>
+                <span id="floatCartTotal" style="margin-left:6px; color:#fef08a; font-weight:700;">₹0</span>
+            </div>
+        </div>
+        <div class="float-cart-cta">
+            <span>View Cart →</span>
+        </div>
+    </div>
+
+    <!-- TOAST MESSAGE -->
+
+    <div
+        class="toast"
+        id="toast"
+        role="status"
+        aria-live="polite">
+    </div>
+
+
+    <!-- JavaScript File -->
+    <script>
+        window.INITIAL_SERVER_CART = {{ initial_cart_json|safe }};
+    </script>
+    <script src="{% static 'food/js/script.js' %}"></script>
+    <script>
+        function updateStarHint(val) {
+            const hints = {
+                5: '5 Stars – Excellent!',
+                4: '4 Stars – Very Good!',
+                3: '3 Stars – Average',
+                2: '2 Stars – Below Expectations',
+                1: '1 Star – Poor'
+            };
+            const el = document.getElementById('starHint');
+            if (el) el.textContent = hints[val] || '';
+        }
+    </script>
+</body>
+</html>

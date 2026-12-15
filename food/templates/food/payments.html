@@ -1,0 +1,796 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment & Credit Management | FoodieHub – Taste of Madurai</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #e65c23;
+            --primary-dark: #c94a17;
+            --forest: #173c2e;
+            --forest-light: #255d47;
+            --cream: #fffaf3;
+            --card-bg: #ffffff;
+            --ink: #1f2421;
+            --muted: #6f7471;
+            --line: #ebdccf;
+            --green: #10b981;
+            --green-dark: #047857;
+            --red: #ef4444;
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #fdfaf6;
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        .site-header {
+            background: white;
+            border-bottom: 1px solid var(--line);
+            padding: 14px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--forest);
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            background: var(--primary);
+            color: white;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .brand-text strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            line-height: 1.1;
+        }
+
+        .brand-text small {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--ink);
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px 20px 60px;
+        }
+
+        .page-header {
+            margin-bottom: 26px;
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            color: var(--forest);
+            margin: 4px 0 8px;
+        }
+
+        .page-desc {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        /* METRICS CARDS */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 22px;
+            border: 1px solid var(--line);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .metric-card.wallet-card {
+            background: linear-gradient(135deg, var(--forest) 0%, #1e523f 100%);
+            color: white;
+            border: none;
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .metric-label {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.85;
+        }
+
+        .wallet-card .metric-label {
+            color: #d1fae5;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 8px;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .metric-sub {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .wallet-card .metric-sub {
+            color: #a7f3d0;
+        }
+
+        .btn-topup {
+            display: inline-block;
+            margin-top: 14px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            transition: background 0.2s;
+        }
+
+        .btn-topup:hover {
+            background: var(--primary-dark);
+        }
+
+        /* PENDING ORDERS / DUE NOTICE */
+        .due-card {
+            background: #fff8f5;
+            border: 1px solid #fed7aa;
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .due-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .due-header h3 {
+            font-size: 16px;
+            color: #9a3412;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .due-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .due-table th, .due-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #fee0c4;
+        }
+
+        .due-table th {
+            font-weight: 600;
+            color: #7c2d12;
+        }
+
+        .btn-settle {
+            background: var(--forest);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-settle:hover {
+            background: #0f291f;
+        }
+
+        /* TABS */
+        .tabs-header {
+            display: flex;
+            gap: 12px;
+            border-bottom: 2px solid var(--line);
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 12px 18px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            position: relative;
+            bottom: -2px;
+            transition: color 0.2s;
+        }
+
+        .tab-btn.active {
+            color: var(--forest);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        /* DATA TABLE */
+        .table-wrap {
+            background: white;
+            border-radius: var(--radius);
+            border: 1px solid var(--line);
+            overflow-x: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+
+        table.ledger-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        table.ledger-table th {
+            background: #faf6f0;
+            padding: 12px 16px;
+            font-weight: 700;
+            color: var(--forest);
+            text-align: left;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+
+        table.ledger-table td {
+            padding: 13px 16px;
+            border-bottom: 1px solid #f2e9e1;
+            vertical-align: middle;
+        }
+
+        table.ledger-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-credit {
+            background: #def7ec;
+            color: #03543f;
+        }
+
+        .badge-debit {
+            background: #fde8e8;
+            color: #9b1c1c;
+        }
+
+        .badge-completed {
+            background: #def7ec;
+            color: #03543f;
+        }
+
+        .badge-pending {
+            background: #fef08a;
+            color: #854d0e;
+        }
+
+        .badge-refunded {
+            background: #e1effe;
+            color: #1e429f;
+        }
+
+        .amount-credit {
+            color: #059669;
+            font-weight: 700;
+        }
+
+        .amount-debit {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        .empty-state {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .alert-success { background: #def7ec; color: #03543f; border: 1px solid #bcf0da; }
+        .alert-error { background: #fde8e8; color: #9b1c1c; border: 1px solid #f8b4b4; }
+        .alert-info { background: #e1effe; color: #1e429f; border: 1px solid #b4c6fc; }
+    </style>
+</head>
+<body>
+
+    <!-- SITE HEADER -->
+    <header class="site-header">
+        <a href="{% url 'home' %}" class="brand">
+            <span class="brand-mark">F</span>
+            <span class="brand-text">
+                <strong>FoodieHub</strong>
+                <small>TASTE OF MADURAI</small>
+            </span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'home' %}#menu">Menu</a>
+            <a href="{% url 'subscriptions' %}">Meal Plans</a>
+            <a href="{% url 'my_subscriptions' %}">Subscriptions</a>
+            <a href="{% url 'my_orders' %}">Orders</a>
+            <a href="{% url 'cart' %}">Cart</a>
+            <a href="{% url 'payments' %}" class="active" style="color:var(--primary); font-weight:700;">Wallet (₹{{ wallet_balance|floatformat:0 }})</a>
+            <a href="{% url 'profile' %}">Profile</a>
+            {% include 'food/_realtime_notifications.html' %}
+            <a href="{% url 'logout' %}">Logout</a>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        <!-- SYSTEM MESSAGES -->
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <span class="eyebrow">FINANCIAL LEDGER & TRANSACTIONS</span>
+            <h1 class="page-title">Credit & Payment Management</h1>
+            <p class="page-desc">
+                Review your real-time FoodieHub credit balance, transparent passbook transactions, and verified official payment history.
+            </p>
+        </div>
+
+        <!-- FINANCIAL METRICS SUMMARY CARDS -->
+        <div class="metrics-grid">
+            <!-- WALLET BALANCE -->
+            <div class="metric-card wallet-card">
+                <div>
+                    <div class="metric-header">
+                        <span class="metric-label">FoodieHub Wallet Credit</span>
+                        <span>💳</span>
+                    </div>
+                    <div class="metric-value">₹{{ summary.wallet_balance|floatformat:2 }}</div>
+                    <div class="metric-sub">Instant 1-click checkout for orders & meal plans</div>
+                </div>
+                <a href="{% url 'wallet_topup' %}" class="btn-topup">+ Top Up Wallet Balance</a>
+            </div>
+
+            <!-- TOTAL AMOUNT PAID -->
+            <div class="metric-card">
+                <div>
+                    <div class="metric-header">
+                        <span class="metric-label" style="color:var(--forest);">Total Paid (All Time)</span>
+                        <span>💰</span>
+                    </div>
+                    <div class="metric-value" style="color:var(--forest);">₹{{ summary.total_paid|floatformat:2 }}</div>
+                    <div class="metric-sub">Verified payments completed via Online & Wallet</div>
+                </div>
+            </div>
+
+            <!-- PENDING / DUE AMOUNT -->
+            <div class="metric-card">
+                <div>
+                    <div class="metric-header">
+                        <span class="metric-label" style="color:#b45309;">Pending / Due Amount</span>
+                        <span>⏳</span>
+                    </div>
+                    <div class="metric-value" style="color:#b45309;">₹{{ summary.pending_amount|floatformat:2 }}</div>
+                    <div class="metric-sub">{{ summary.pending_orders_count }} active order(s) awaiting delivery or payment</div>
+                </div>
+            </div>
+
+            <!-- PASSBOOK TURNOVER -->
+            <div class="metric-card">
+                <div>
+                    <div class="metric-header">
+                        <span class="metric-label" style="color:var(--muted);">Ledger Turnover</span>
+                        <span>📊</span>
+                    </div>
+                    <div style="font-size:18px; font-weight:700; margin:10px 0;">
+                        <span style="color:#059669;">+₹{{ summary.total_credited|floatformat:0 }}</span>
+                        <span style="color:var(--muted); font-size:14px; margin:0 4px;">/</span>
+                        <span style="color:#dc2626;">-₹{{ summary.total_debited|floatformat:0 }}</span>
+                    </div>
+                    <div class="metric-sub">Lifetime Wallet Credits vs Debits</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DUE / PENDING ORDERS ACTION SECTION -->
+        {% if pending_orders %}
+        <div class="due-card">
+            <div class="due-header">
+                <h3>🔔 Pending Orders & Due Settlement</h3>
+                <span style="font-size:12px; color:#9a3412; font-weight:600;">{{ pending_orders.count }} Active Order(s)</span>
+            </div>
+            <table class="due-table">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Date</th>
+                        <th>Fulfilment</th>
+                        <th>Payment Mode</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in pending_orders %}
+                    <tr>
+                        <td><strong>#{{ order.order_number }}</strong></td>
+                        <td>{{ order.order_date }}</td>
+                        <td>{{ order.get_fulfilment_display }}</td>
+                        <td>{{ order.payment_method|title }} ({{ order.payment_mode|title }})</td>
+                        <td><strong>₹{{ order.total_amount|floatformat:2 }}</strong></td>
+                        <td>
+                            <span class="badge badge-pending">{{ order.status }}</span>
+                        </td>
+                        <td>
+                            {% if order.payment_method == 'cash' and summary.wallet_balance >= order.total_amount %}
+                            <a href="{% url 'settle_order_payment' order.order_number %}" class="btn-settle" onclick="return confirm('Pay ₹{{ order.total_amount }} using your FoodieHub wallet balance?');">
+                                Pay via Wallet (₹{{ order.total_amount|floatformat:0 }})
+                            </a>
+                            {% else %}
+                            <span style="font-size:12px; color:var(--muted);">Pay on delivery or pickup</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <!-- TAB NAVIGATION -->
+        <div class="tabs-header">
+            <button class="tab-btn active" onclick="switchTab('passbook')">
+                📖 Passbook & Credit Ledger ({{ transactions.count }})
+            </button>
+            <button class="tab-btn" onclick="switchTab('payments')">
+                🧾 Verified Payment History ({{ payments.count }})
+            </button>
+        </div>
+
+        <!-- TAB 1: PASSBOOK LEDGER -->
+        <div id="tab-passbook" class="tab-pane active">
+            <div class="table-wrap">
+                {% if transactions %}
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Transaction ID</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Reference</th>
+                            <th>Amount</th>
+                            <th>Balance After</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for txn in transactions %}
+                        <tr>
+                            <td style="color:var(--muted); font-size:12px;">{{ txn.created_at|date:"d M Y, h:i A" }}</td>
+                            <td><code>{{ txn.transaction_id }}</code></td>
+                            <td>
+                                {% if txn.transaction_type == 'credit' %}
+                                <span class="badge badge-credit">+ CREDIT</span>
+                                {% else %}
+                                <span class="badge badge-debit">- DEBIT</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ txn.description }}</td>
+                            <td><small style="color:var(--muted);">{{ txn.reference|default:'-' }}</small></td>
+                            <td>
+                                {% if txn.transaction_type == 'credit' %}
+                                <span class="amount-credit">+₹{{ txn.amount|floatformat:2 }}</span>
+                                {% else %}
+                                <span class="amount-debit">-₹{{ txn.amount|floatformat:2 }}</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>₹{{ txn.balance_after|floatformat:2 }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">
+                    <p>No wallet transactions found yet.</p>
+                    <a href="{% url 'wallet_topup' %}" class="btn-topup" style="margin-top:10px;">Top Up Wallet Now</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- TAB 2: VERIFIED PAYMENT RECORDS -->
+        <div id="tab-payments" class="tab-pane">
+            <div class="table-wrap">
+                {% if payments %}
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>Order / Ref</th>
+                            <th>Razorpay Payment ID</th>
+                            <th>Date &amp; Time</th>
+                            <th>Method</th>
+                            <th>Payment Status</th>
+                            <th>Amount</th>
+                            <th>Action / Ref</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in payments %}
+                        <tr>
+                            <td>
+                                {% if p.order %}
+                                <strong>Order #{{ p.order.order_number }}</strong>
+                                <div style="font-size:11px; color:var(--muted);">Status: {{ p.order.display_status }}</div>
+                                {% elif p.payment_type == 'credit_topup' %}
+                                <strong>💳 Wallet Top-up</strong>
+                                {% elif p.payment_type == 'subscription' %}
+                                <strong>🍱 Meal Plan ({{ p.subscription.plan.name|default:'Plan' }})</strong>
+                                {% else %}
+                                {{ p.get_payment_type_display }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <code>{{ p.razorpay_payment_id|default:'-' }}</code>
+                                {% if p.razorpay_order_id %}
+                                <div style="font-size:10.5px; color:var(--muted);">Order: {{ p.razorpay_order_id }}</div>
+                                {% endif %}
+                            </td>
+                            <td style="color:var(--muted); font-size:12px;">{{ p.created_at|date:"d M Y, h:i A" }}</td>
+                            <td>{{ p.get_payment_method_display }}</td>
+                            <td>
+                                {% if p.status == 'completed' %}
+                                <span class="badge badge-completed">✓ Completed</span>
+                                {% elif p.status == 'failed' %}
+                                <span class="badge" style="background:#fde8e8; color:#b91c1c;">❌ Failed</span>
+                                {% if p.failure_reason %}<div style="font-size:10.5px; color:#b91c1c; max-width:160px;">{{ p.failure_reason }}</div>{% endif %}
+                                {% elif p.status == 'pending' %}
+                                <span class="badge badge-pending">⏳ Pending</span>
+                                {% elif p.status == 'refunded' %}
+                                <span class="badge badge-refunded">↩ Refunded</span>
+                                {% else %}
+                                <span class="badge">{{ p.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>₹{{ p.amount|floatformat:2 }}</strong></td>
+                            <td>
+                                {% if p.order and p.status != 'completed' and p.order.status != 'Cancelled' and p.order.status != 'Delivered' %}
+                                <button type="button" onclick="retryOrderPayment('{{ p.order.order_number }}')" style="padding:5px 10px; background:#e65c23; color:#fff; border:none; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">Retry Pay</button>
+                                {% else %}
+                                <small style="color:var(--muted);">{{ p.transaction_reference|default:'-' }}</small>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">
+                    <p>No payments recorded yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+<footer style="background:#19241c; color:#fff; padding:45px 6% 25px; margin-top:60px; border-top:1px solid rgba(255,255,255,0.08);">
+    <div style="max-width:1100px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:35px; margin-bottom:30px;">
+        <div>
+            <a href="{% url 'home' %}" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:white;">
+                <span style="width:36px; height:36px; background:#e65c23; color:white; border-radius:50%; display:grid; place-items:center; font-family:'Playfair Display',serif; font-weight:700; font-size:18px;">F</span>
+                <span>
+                    <strong style="display:block; font-family:'Playfair Display',serif; font-size:18px;">FoodieHub</strong>
+                    <small style="font-size:9px; letter-spacing:1.5px; color:#ff9466; font-weight:700;">TASTE OF MADURAI</small>
+                </span>
+            </a>
+            <p style="margin-top:12px; font-size:13px; color:#c2d1c6; line-height:1.7;">
+                Homely flavours, authentic Madurai spice blends, fresh daily cooking, and doorstep delivery across Madurai city.
+            </p>
+        </div>
+        <div>
+            <h4 style="font-size:14px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">Contact Details</h4>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7; margin-bottom:8px;">
+                📍 <strong>Business Address:</strong><br>
+                Jaihindpuram, Madurai, Tamil Nadu, India
+            </p>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7;">
+                📞 <strong>Direct Kitchen Contact:</strong><br>
+                <a href="tel:6382787365" style="color:#ff9466; font-weight:700; font-size:15px; text-decoration:none;">6382787365</a>
+            </p>
+        </div>
+        <div>
+            <h4 style="font-size:14px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">Kitchen Hours</h4>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7;">
+                Monday – Sunday: 7:00 AM – 10:30 PM<br>
+                Doorstep delivery across Madurai: Periyar, Simmakkal, Anna Nagar, KK Nagar, Goripalayam &amp; Jaihindpuram.
+            </p>
+        </div>
+    </div>
+    <div style="max-width:1100px; margin:0 auto; padding-top:18px; border-top:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12px; color:#8f9f93;">
+        <span>Copyright &copy; 2026 FoodieHub – Taste of Madurai. All rights reserved.</span>
+        <span>📍 Jaihindpuram, Madurai &nbsp;|&nbsp; 📞 <a href="tel:6382787365" style="color:#ff9466; font-weight:700; text-decoration:none;">6382787365</a></span>
+    </div>
+</footer>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        function getCookie(name) {
+            const val = document.cookie.split('; ').find(r => r.startsWith(name + '='));
+            return val ? decodeURIComponent(val.split('=')[1]) : '';
+        }
+
+        async function retryOrderPayment(orderNumber) {
+            try {
+                const res = await fetch(`/payments/retry/${orderNumber}/?format=json`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    alert(data.error || 'Could not initialize payment retry.');
+                    return;
+                }
+                const rzp = new Razorpay({
+                    key: data.key_id,
+                    amount: data.amount_paise,
+                    currency: data.currency || 'INR',
+                    name: 'FoodieHub – Taste of Madurai',
+                    description: 'Retry Order #' + data.order_number,
+                    order_id: data.razorpay_order_id,
+                    prefill: { name: data.customer_name || '', contact: data.phone_number || '' },
+                    theme: { color: '#e65c23' },
+                    handler: async function (resp) {
+                        const fd = new FormData();
+                        fd.append('razorpay_order_id', resp.razorpay_order_id);
+                        fd.append('razorpay_payment_id', resp.razorpay_payment_id);
+                        fd.append('razorpay_signature', resp.razorpay_signature);
+                        fd.append('order_number', data.order_number);
+                        fd.append('purpose', 'order');
+                        const vr = await fetch("{% url 'verify_payment' %}", {
+                            method: 'POST',
+                            headers: { 'X-CSRFToken': getCookie('csrftoken') },
+                            body: fd
+                        });
+                        const vd = await vr.json();
+                        if (vd.status === 'success') window.location.href = vd.redirect_url;
+                        else alert(vd.message || 'Verification failed.');
+                    }
+                });
+                rzp.open();
+            } catch (err) {
+                alert('Error connecting to Razorpay gateway.');
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            if (tabName === 'passbook') {
+                document.getElementById('tab-passbook').classList.add('active');
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            } else {
+                document.getElementById('tab-payments').classList.add('active');
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>

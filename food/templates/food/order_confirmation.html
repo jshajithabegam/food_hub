@@ -1,0 +1,910 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmation #{{ order.order_number }} | FoodieHub</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #e65c23;
+            --primary-dark: #c94a17;
+            --forest: #173c2e;
+            --cream: #fffaf3;
+            --card-bg: #ffffff;
+            --ink: #1f2421;
+            --muted: #6f7471;
+            --line: #ebdccf;
+            --border-radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #fdfaf6;
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        .site-header {
+            background: white;
+            border-bottom: 1px solid var(--line);
+            padding: 14px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--forest);
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--primary), #f5844c);
+            color: white;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .brand span strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--forest);
+        }
+
+        .brand span small {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 40px auto 70px;
+            padding: 0 20px;
+        }
+
+        .success-banner {
+            text-align: center;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--border-radius);
+            padding: 35px 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.03);
+        }
+
+        .check-icon {
+            width: 65px;
+            height: 65px;
+            background: #dcfce7;
+            color: #16a34a;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 32px;
+            margin: 0 auto 16px;
+        }
+
+        .success-banner h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            color: var(--forest);
+            margin-bottom: 6px;
+        }
+
+        .order-badge {
+            display: inline-block;
+            background: #fbeee7;
+            color: var(--primary-dark);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* STATUS TRACKER */
+        .status-tracker {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--border-radius);
+            padding: 26px;
+            margin-bottom: 25px;
+        }
+
+        .status-tracker h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--forest);
+            margin-bottom: 20px;
+        }
+
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .stepper::before {
+            content: '';
+            position: absolute;
+            top: 14px;
+            left: 20px;
+            right: 20px;
+            height: 3px;
+            background: #e5e7eb;
+            z-index: 1;
+        }
+
+        .step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 30px;
+            height: 30px;
+            background: #e5e7eb;
+            color: #4b5563;
+            border-radius: 50%;
+            margin: 0 auto 8px;
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .step.active .step-circle {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 0 0 4px rgba(230, 92, 35, 0.2);
+        }
+
+        .step.done .step-circle {
+            background: #16a34a;
+            color: white;
+        }
+
+        .step-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .step.active .step-label {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--border-radius);
+            padding: 26px;
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 19px;
+            color: var(--forest);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f3ece4;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f7f3ed;
+            font-size: 14px;
+        }
+
+        .item-row:last-child {
+            border-bottom: none;
+        }
+
+        .total-summary {
+            margin-top: 15px;
+            padding-top: 14px;
+            border-top: 2px dashed var(--line);
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--forest);
+        }
+
+        #confirmationMap {
+            height: 200px;
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 1px solid var(--line);
+        }
+
+        .actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            text-decoration: none;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+
+        .btn-ghost {
+            background: white;
+            color: var(--forest);
+            border: 1px solid var(--line);
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        /* REVIEW MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            place-items: center;
+            padding: 18px;
+        }
+        .modal-overlay.active {
+            display: grid;
+        }
+        .modal-card {
+            background: white;
+            border-radius: 16px;
+            max-width: 520px;
+            width: 100%;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+        @keyframes modalPop {
+            from { transform: scale(0.92) translateY(12px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        @keyframes statusPulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #f3ece4;
+            padding-bottom: 14px;
+        }
+        .modal-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: var(--forest);
+            margin-bottom: 4px;
+        }
+        .modal-header p {
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .modal-close-btn {
+            background: #f3f4f6;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            color: #4b5563;
+            display: grid;
+            place-items: center;
+        }
+        .modal-close-btn:hover {
+            background: #e5e7eb;
+            color: #111827;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--forest);
+            margin-bottom: 6px;
+        }
+        .form-group select,
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            background: #fdfaf6;
+            transition: border-color 0.2s;
+        }
+        .form-group select:focus,
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+        .star-picker-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .star-btn {
+            background: none;
+            border: none;
+            font-size: 32px;
+            color: #d1d5db;
+            cursor: pointer;
+            transition: color 0.15s, transform 0.15s;
+            padding: 0 2px;
+            line-height: 1;
+        }
+        .star-btn.active {
+            color: #f59e0b;
+        }
+        .star-btn:hover {
+            transform: scale(1.15);
+        }
+        .star-score-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: #b45309;
+            margin-top: 4px;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+        .btn-modal-cancel {
+            padding: 10px 18px;
+            background: #f3f4f6;
+            color: #4b5563;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-modal-submit {
+            padding: 10px 22px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-modal-submit:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <a href="{% url 'home' %}" class="brand">
+        <span class="brand-mark">F</span>
+        <span>
+            <strong>FoodieHub</strong>
+            <small>TASTE OF MADURAI</small>
+        </span>
+    </a>
+    <nav class="nav-links" style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
+        <a href="{% url 'home' %}" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">Home</a>
+        <a href="{% url 'home' %}#menu" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">Menu</a>
+        <a href="{% url 'subscriptions' %}" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">Meal Plans</a>
+        <a href="{% url 'my_orders' %}" style="text-decoration:none; color:var(--primary); font-size:14px; font-weight:700;">My Orders</a>
+        <a href="{% url 'payments' %}" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">Wallet</a>
+        <a href="{% url 'profile' %}" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">👤 Account</a>
+        {% include 'food/_realtime_notifications.html' %}
+    </nav>
+</header>
+
+<main class="container">
+    {% if messages %}
+    <div style="margin-bottom:20px;">
+        {% for message in messages %}
+        <div style="padding:13px 16px; border-radius:8px; font-size:14px; margin-bottom:10px; background:#def7ec; color:#03543f; border:1px solid #bcf0da;">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="success-banner">
+        <div class="check-icon">✓</div>
+        <h1>Thank You! Your Order is Placed</h1>
+        <p style="color:var(--muted); font-size:14px; margin-top:4px;">
+            Your meal request has been sent to our kitchen in Madurai.
+        </p>
+        <div class="order-badge">Order #{{ order.order_number }}</div>
+    </div>
+
+    <!-- REAL-TIME STATUS STEPPER -->
+    <div class="status-tracker">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+            <div>
+                <span style="font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--primary);">LIVE KITCHEN DISPATCH TRACKER</span>
+                <h2 style="margin:2px 0 0; font-family:'Playfair Display',serif; font-size:20px; color:var(--forest);">
+                    Status: <span style="color:var(--primary);" id="liveStatusText">{{ order.display_status }}</span>
+                    {% if order.status != 'Delivered' and order.status != 'Cancelled' %}
+                    <span id="livePulseDot" style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#22c55e; margin-left:6px; animation:statusPulse 1.5s infinite;" title="Kitchen Dispatch Active"></span>
+                    {% endif %}
+                </h2>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button type="button" onclick="window.location.reload();" style="cursor:pointer; background:#fff7ee; color:var(--primary-dark); border:1px solid #fed7aa; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
+                    🔄 Refresh Status
+                </button>
+                <a href="tel:6382787365" style="text-decoration:none; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
+                    📞 Kitchen: 6382787365
+                </a>
+            </div>
+        </div>
+
+        {% if order.status != 'Cancelled' %}
+        <div class="stepper" id="liveOrderStepper">
+            <div class="step {% if order.status_step_index == 1 %}active{% elif order.status_step_index > 1 %}done{% endif %}" data-step="1">
+                <div class="step-circle">1</div>
+                <div class="step-label">Order Placed</div>
+            </div>
+            <div class="step {% if order.status_step_index == 2 %}active{% elif order.status_step_index > 2 %}done{% endif %}" data-step="2">
+                <div class="step-circle">2</div>
+                <div class="step-label">Order Confirmed</div>
+            </div>
+            <div class="step {% if order.status_step_index == 3 %}active{% elif order.status_step_index > 3 %}done{% endif %}" data-step="3">
+                <div class="step-circle">3</div>
+                <div class="step-label">Preparing</div>
+            </div>
+            <div class="step {% if order.status_step_index == 4 %}active{% elif order.status_step_index > 4 %}done{% endif %}" data-step="4">
+                <div class="step-circle">4</div>
+                <div class="step-label">Ready for Pickup</div>
+            </div>
+            <div class="step {% if order.status_step_index == 5 %}active{% elif order.status_step_index > 5 %}done{% endif %}" data-step="5">
+                <div class="step-circle">5</div>
+                <div class="step-label">Out for Delivery</div>
+            </div>
+            <div class="step {% if order.status_step_index == 6 %}done active{% endif %}" data-step="6">
+                <div class="step-circle">6</div>
+                <div class="step-label">Delivered</div>
+            </div>
+        </div>
+        {% else %}
+        <p style="color:#b91c1c; font-weight:bold; font-size:14px;">This order has been cancelled.</p>
+        {% endif %}
+    </div>
+
+    <!-- ORDER DETAILS -->
+    <div class="card">
+        <h2>Dishes in this Order</h2>
+        {% for item in order.items.all %}
+        <div class="item-row">
+            <div>
+                <strong>{{ item.food_name }}</strong> × {{ item.quantity }}
+                <div style="font-size:12px; color:var(--muted);">₹{{ item.unit_price|floatformat:0 }} each</div>
+            </div>
+            <strong>₹{{ item.subtotal|floatformat:0 }}</strong>
+        </div>
+        {% endfor %}
+
+        <div style="margin-top:12px; font-size:13px; color:var(--muted);">
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                <span>Subtotal</span>
+                <span>₹{{ order.subtotal|floatformat:2 }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                <span>Delivery Charge</span>
+                <span>{% if order.delivery_fee == 0 %}FREE{% else %}₹{{ order.delivery_fee|floatformat:2 }}{% endif %}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                <span>Billing &amp; Payment Method</span>
+                <span style="font-weight:600; color:var(--forest);">{{ order.get_payment_method_display }} ({{ order.get_payment_mode_display }})</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                <span>Payment Status</span>
+                <span style="font-weight:700; color:{% if order.effective_payment_status == 'Completed' %}#166534{% elif order.effective_payment_status == 'Failed' %}#b91c1c{% else %}#92400e{% endif %};">{{ order.effective_payment_status }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span>Transaction ID</span>
+                <span style="font-family:ui-monospace,monospace; font-weight:600; color:var(--forest);">{{ order.effective_transaction_id }}</span>
+            </div>
+        </div>
+
+        <div class="total-summary">
+            <span>Total Paid / Payable</span>
+            <span>₹{{ order.total_amount|floatformat:2 }}</span>
+        </div>
+    </div>
+
+    <!-- DELIVERY DETAILS & MAP -->
+    <div class="card">
+        <h2>Delivery Destination</h2>
+        <p style="font-size:14px; line-height:1.6;">
+            <b>Address:</b> {{ order.delivery_address }}<br>
+            <b>City:</b> {{ order.delivery_city }}<br>
+            <b>Contact Mobile:</b> {{ order.phone_number }}<br>
+            <b>Scheduled For:</b> {{ order.order_date }} ({{ order.fulfilment|title }})
+        </p>
+
+        {% if order.delivery_latitude and order.delivery_longitude %}
+        <div id="liveDeliveryBanner" style="display:none; margin:10px 0; padding:10px 14px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; font-size:12.5px; color:#065f46; font-weight:700;">
+            🛵 Live Delivery Partner Tracking Active — <span id="liveDriverCoords"></span> (<span id="liveDriverTime"></span>)
+        </div>
+        <div id="confirmationMap"></div>
+        {% endif %}
+    </div>
+
+    <!-- RATE & REVIEW BANNER FOR DELIVERED ORDERS -->
+    {% if order.status == 'Delivered' %}
+    <div class="card" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 1px solid #fde68a;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+            <div>
+                <span style="font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:#b45309; display:block; margin-bottom:4px;">FEEDBACK &amp; RATING</span>
+                <h3 style="font-family:'Playfair Display',serif; font-size:20px; color:#78350f; margin-bottom:4px;">How was your food? ⭐</h3>
+                <p style="font-size:13px; color:#92400e; margin:0;">Share your genuine experience with other Madurai food lovers.</p>
+            </div>
+            <div>
+                {% if order.reviews.exists %}
+                <span style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:#15803d; background:#dcfce7; border:1px solid #86efac; padding:10px 18px; border-radius:8px;">
+                    ✓ Order Reviewed (Thank you!)
+                </span>
+                {% else %}
+                <button type="button" class="btn" style="background:var(--primary); color:white; border:none; padding:10px 20px; font-weight:700; font-size:14px; border-radius:8px; cursor:pointer;" onclick="openReviewModal('{{ order.order_number }}', '{{ order.id }}', [{% for itm in order.items.all %}{% if itm.food_item %}{id: {{ itm.food_item.id }}, name: '{{ itm.food_name|escapejs }}'}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %}])">
+                    ⭐ Rate &amp; Review This Food
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="actions">
+        <a href="{% url 'my_orders' %}" class="btn btn-primary">Track in My Orders →</a>
+        <a href="{% url 'home' %}#menu" class="btn btn-ghost">Order More Food</a>
+        {% if order.status == 'Pending' or order.status == 'Order Placed' or order.status == 'Confirmed' or order.status == 'Order Confirmed' %}
+        <a href="{% url 'cancel_order' order.order_number %}" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel this order? Any wallet credit or subscription meal will be refunded.');">
+            Cancel Order
+        </a>
+        {% endif %}
+    </div>
+</main>
+
+<footer style="background:#19241c; color:#fff; padding:45px 6% 25px; margin-top:60px; border-top:1px solid rgba(255,255,255,0.08);">
+    <div style="max-width:800px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:30px; margin-bottom:30px;">
+        <div>
+            <a href="{% url 'home' %}" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:white;">
+                <span style="width:36px; height:36px; background:#e65c23; color:white; border-radius:50%; display:grid; place-items:center; font-family:'Playfair Display',serif; font-weight:700; font-size:18px;">F</span>
+                <span>
+                    <strong style="display:block; font-family:'Playfair Display',serif; font-size:18px;">FoodieHub</strong>
+                    <small style="font-size:9px; letter-spacing:1.5px; color:#ff9466; font-weight:700;">TASTE OF MADURAI</small>
+                </span>
+            </a>
+            <p style="margin-top:12px; font-size:13px; color:#c2d1c6; line-height:1.7;">
+                Homely flavours, authentic Madurai spice blends, fresh daily cooking, and doorstep delivery across Madurai city.
+            </p>
+        </div>
+        <div>
+            <h4 style="font-size:14px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">Contact Details</h4>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7; margin-bottom:8px;">
+                📍 <strong>Business Address:</strong><br>
+                Jaihindpuram, Madurai, Tamil Nadu, India
+            </p>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7;">
+                📞 <strong>Direct Kitchen Contact:</strong><br>
+                <a href="tel:6382787365" style="color:#ff9466; font-weight:700; font-size:15px; text-decoration:none;">6382787365</a>
+            </p>
+        </div>
+        <div>
+            <h4 style="font-size:14px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">Kitchen Hours</h4>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7;">
+                Monday – Sunday: 7:00 AM – 10:30 PM<br>
+                Doorstep delivery across Madurai: Periyar, Simmakkal, Anna Nagar, KK Nagar, Goripalayam &amp; Jaihindpuram.
+            </p>
+        </div>
+    </div>
+    <div style="max-width:800px; margin:0 auto; padding-top:18px; border-top:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12px; color:#8f9f93;">
+        <span>Copyright &copy; 2026 FoodieHub – Taste of Madurai. All rights reserved.</span>
+        <span>📍 Jaihindpuram, Madurai &nbsp;|&nbsp; 📞 <a href="tel:6382787365" style="color:#ff9466; font-weight:700; text-decoration:none;">6382787365</a></span>
+    </div>
+</footer>
+
+<!-- RATE & REVIEW MODAL -->
+<div class="modal-overlay" id="reviewModalOverlay" onclick="if(event.target === this) closeReviewModal();">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-header">
+            <div>
+                <h3 id="modalTitle">Rate &amp; Review Your Food</h3>
+                <p id="modalSubtitle">Order #{{ order.order_number }} (Delivered)</p>
+            </div>
+            <button type="button" class="modal-close-btn" onclick="closeReviewModal()" aria-label="Close modal">&times;</button>
+        </div>
+
+        <form action="{% url 'submit_review' %}" method="POST" id="modalReviewForm">
+            {% csrf_token %}
+            <input type="hidden" name="order_number" id="modalOrderNumber" value="{{ order.order_number }}">
+            <input type="hidden" name="order_id" id="modalOrderId" value="{{ order.id }}">
+            <input type="hidden" name="rating" id="modalRating" value="5">
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+            <!-- DISH SELECT (IF ANY) -->
+            <div class="form-group" id="modalDishGroup">
+                <label for="modalFoodItem">Select Dish (Optional)</label>
+                <select name="food_item" id="modalFoodItem">
+                    <option value="">Entire Order / General Feedback</option>
+                    {% for itm in order.items.all %}
+                        {% if itm.food_item %}
+                        <option value="{{ itm.food_item.id }}">{{ itm.food_name }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- STAR RATING -->
+            <div class="form-group">
+                <label>Overall Food Quality &amp; Taste</label>
+                <div class="star-picker-wrap" id="modalStarPicker">
+                    <button type="button" class="star-btn active" data-score="1" aria-label="1 star">★</button>
+                    <button type="button" class="star-btn active" data-score="2" aria-label="2 stars">★</button>
+                    <button type="button" class="star-btn active" data-score="3" aria-label="3 stars">★</button>
+                    <button type="button" class="star-btn active" data-score="4" aria-label="4 stars">★</button>
+                    <button type="button" class="star-btn active" data-score="5" aria-label="5 stars">★</button>
+                </div>
+                <div class="star-score-text" id="modalStarHint">5/5 - Outstanding! Authentic Madurai taste.</div>
+            </div>
+
+            <!-- HEADLINE -->
+            <div class="form-group">
+                <label for="modalHeadline">Review Title</label>
+                <input type="text" id="modalHeadline" name="headline" placeholder="e.g. Crispy, hot, and authentic salna!" maxlength="150">
+            </div>
+
+            <!-- COMMENT -->
+            <div class="form-group">
+                <label for="modalComment">Detailed Feedback *</label>
+                <textarea id="modalComment" name="comment" rows="3" required placeholder="Tell us what you liked about the flavor, temperature, texture, or packaging..."></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-cancel" onclick="closeReviewModal()">Cancel</button>
+                <button type="submit" class="btn-modal-submit">Submit Rating &amp; Review ★</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const starHints = {
+        1: "1/5 - Poor · Did not meet expectations.",
+        2: "2/5 - Fair · Needs improvement.",
+        3: "3/5 - Good · Standard taste.",
+        4: "4/5 - Very Good · Delicious and fresh!",
+        5: "5/5 - Outstanding! Authentic Madurai taste."
+    };
+
+    function setModalRating(val) {
+        document.getElementById('modalRating').value = val;
+        const btns = document.querySelectorAll('#modalStarPicker .star-btn');
+        btns.forEach((btn, idx) => {
+            if (idx < val) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        document.getElementById('modalStarHint').textContent = starHints[val] || (val + "/5 Stars");
+    }
+
+    document.querySelectorAll('#modalStarPicker .star-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const score = parseInt(this.getAttribute('data-score'), 10);
+            setModalRating(score);
+        });
+    });
+
+    function openReviewModal(orderNum, orderId, dishes) {
+        setModalRating(5);
+        document.getElementById('modalHeadline').value = '';
+        document.getElementById('modalComment').value = '';
+        document.getElementById('reviewModalOverlay').classList.add('active');
+    }
+
+    function closeReviewModal() {
+        document.getElementById('reviewModalOverlay').classList.remove('active');
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeReviewModal();
+        }
+    });
+
+    // Clear cart storage upon landing on order confirmation
+    try {
+        localStorage.removeItem("foodiehub_cart");
+    } catch(e) {}
+
+    // Real-time Socket.IO live status progression without refreshing the page
+    const CURRENT_ORDER_NUMBER = "{{ order.order_number|escapejs }}";
+    window.onRealtimeOrderStatusUpdated = function (order) {
+        if (!order || order.order_number !== CURRENT_ORDER_NUMBER) return;
+        const liveText = document.getElementById('liveStatusText');
+        if (liveText) liveText.textContent = order.display_status;
+
+        const stepper = document.getElementById('liveOrderStepper');
+        if (stepper && order.step_index > 0) {
+            stepper.querySelectorAll('.step').forEach(stepEl => {
+                const idx = parseInt(stepEl.dataset.step || '0', 10);
+                stepEl.classList.remove('active', 'done');
+                if (idx < order.step_index || (order.step_index === 6 && idx === 6)) {
+                    stepEl.classList.add('done');
+                }
+                if (idx === order.step_index) {
+                    stepEl.classList.add('active');
+                }
+            });
+        }
+
+        if (order.display_status === 'Delivered' || order.display_status === 'Cancelled') {
+            const dot = document.getElementById('livePulseDot');
+            if (dot) dot.style.display = 'none';
+            if (order.display_status === 'Delivered') {
+                setTimeout(() => window.location.reload(), 1200);
+            }
+        }
+    };
+</script>
+
+{% if order.delivery_latitude and order.delivery_longitude %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+    (function () {
+        const destLat = parseFloat("{{ order.delivery_latitude }}");
+        const destLng = parseFloat("{{ order.delivery_longitude }}");
+        const orderNum = "{{ order.order_number|escapejs }}";
+        const initialStatus = "{{ order.status|escapejs }}";
+        const mapEl = document.getElementById('confirmationMap');
+        const driverBanner = document.getElementById('liveDeliveryBanner');
+        const driverCoordsEl = document.getElementById('liveDriverCoords');
+        const driverTimeEl = document.getElementById('liveDriverTime');
+
+        let cMap = null;
+        let driverMarker = null;
+
+        if (typeof L !== 'undefined' && mapEl && !isNaN(destLat) && !isNaN(destLng)) {
+            cMap = L.map(mapEl, {
+                center: [destLat, destLng],
+                zoom: 15,
+                zoomControl: true
+            });
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                subdomains: 'abcd',
+                maxZoom: 20,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+            }).addTo(cMap);
+
+            L.marker([destLat, destLng], {
+                title: "Delivery Doorstep: #" + orderNum
+            }).addTo(cMap).bindPopup("<strong>Delivery Doorstep</strong><br>Order #" + orderNum);
+
+            setTimeout(() => cMap.invalidateSize(), 150);
+        } else if (mapEl) {
+            mapEl.innerHTML = `
+                <div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; background:#faf6f0; color:#575d59;">
+                    <strong style="color:#173c2e; font-size:14px;">📍 Confirmed Coordinates: ${destLat.toFixed(6)}, ${destLng.toFixed(6)}</strong>
+                    <a href="https://www.openstreetmap.org/?mlat=${destLat}&mlon=${destLng}#map=16/${destLat}/${destLng}" target="_blank" style="margin-top:10px; background:#e65c23; color:#fff; padding:7px 14px; border-radius:8px; text-decoration:none; font-size:12px; font-weight:700;">Open Location in OpenStreetMap ↗</a>
+                </div>
+            `;
+        }
+
+        function attachDeliverySocketListener() {
+            if (!window.foodieSocket) return;
+            window.foodieSocket.on('delivery_location_updated', function (loc) {
+                if (!loc || loc.order_number !== orderNum) return;
+                if (initialStatus === 'Delivered' || initialStatus === 'Cancelled') return;
+
+                const dLat = Number(loc.latitude);
+                const dLng = Number(loc.longitude);
+                if (driverBanner) {
+                    driverBanner.style.display = 'block';
+                    if (driverCoordsEl) driverCoordsEl.textContent = `${dLat.toFixed(5)}, ${dLng.toFixed(5)}`;
+                    if (driverTimeEl) driverTimeEl.textContent = loc.timestamp || 'Just now';
+                }
+                if (cMap && typeof L !== 'undefined') {
+                    if (!driverMarker) {
+                        const scooterIcon = L.divIcon({
+                            html: '<div style="font-size:22px; line-height:1; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.35));">🛵</div>',
+                            className: 'foodie-driver-pin',
+                            iconSize: [28, 28],
+                            iconAnchor: [14, 14]
+                        });
+                        driverMarker = L.marker([dLat, dLng], {
+                            icon: scooterIcon,
+                            title: 'Live Delivery Partner'
+                        }).addTo(cMap).bindPopup('🛵 Delivery Partner (Live)');
+                    } else {
+                        driverMarker.setLatLng([dLat, dLng]);
+                    }
+                    cMap.panTo([dLat, dLng]);
+                }
+            });
+            window.foodieSocket.on('delivery_tracking_stopped', function (info) {
+                if (info && info.order_number === orderNum && driverBanner) {
+                    driverBanner.style.display = 'none';
+                }
+            });
+        }
+
+        setTimeout(attachDeliverySocketListener, 400);
+    })();
+</script>
+{% endif %}
+
+</body>
+</html>

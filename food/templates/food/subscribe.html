@@ -1,0 +1,370 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscribe to {{ plan.name }} | FoodieHub – Taste of Madurai</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #e65c23;
+            --primary-dark: #c94a17;
+            --forest: #173c2e;
+            --cream: #fffaf3;
+            --card-bg: #ffffff;
+            --ink: #1f2421;
+            --muted: #6f7471;
+            --line: #ebdccf;
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #fdfaf6;
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        .site-header {
+            background: white;
+            border-bottom: 1px solid var(--line);
+            padding: 14px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--forest);
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--primary), #f5844c);
+            color: white;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .brand span strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--forest);
+        }
+
+        .brand span small {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 880px;
+            margin: 40px auto 70px;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: var(--forest);
+        }
+
+        .page-header p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .alert {
+            padding: 13px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .alert-error { background: #fde8e8; color: #b91c1c; border: 1px solid #f8b4b4; }
+
+        .subscribe-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--border-radius);
+            padding: 26px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.03);
+        }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: var(--forest);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f3ece4;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+            color: #374151;
+        }
+
+        .form-input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--line);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            background: #fffdf9;
+            color: var(--ink);
+        }
+
+        .form-input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+
+        /* PLAN REVIEW SUMMARY */
+        .plan-summary {
+            background: linear-gradient(135deg, var(--forest), #0d251c);
+            color: white;
+            border-radius: var(--border-radius);
+            padding: 26px;
+            box-shadow: 0 10px 25px rgba(23, 60, 46, 0.25);
+        }
+
+        .plan-summary h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .plan-summary .price {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: #f7ede1;
+            margin: 12px 0;
+        }
+
+        .plan-summary ul {
+            list-style: none;
+            padding: 0;
+            margin: 16px 0 0;
+            font-size: 13px;
+            line-height: 2;
+            color: #d1dfd8;
+        }
+
+        .plan-summary li::before {
+            content: '✓ ';
+            color: #f59e0b;
+            font-weight: 800;
+            margin-right: 6px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 14px;
+            box-shadow: 0 4px 14px rgba(230, 92, 35, 0.35);
+        }
+
+        @media (max-width: 768px) {
+            .subscribe-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <a href="{% url 'home' %}" class="brand">
+        <span class="brand-mark">F</span>
+        <span>
+            <strong>FoodieHub</strong>
+            <small>TASTE OF MADURAI</small>
+        </span>
+    </a>
+    <nav class="nav-links" style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
+        <a href="{% url 'home' %}" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">Home</a>
+        <a href="{% url 'home' %}#menu" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">Menu</a>
+        <a href="{% url 'subscriptions' %}" style="text-decoration:none; color:var(--primary); font-size:14px; font-weight:700;">Meal Plans</a>
+        <a href="{% url 'my_subscriptions' %}" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">My Subscriptions</a>
+        <a href="{% url 'my_orders' %}" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">Orders</a>
+        <a href="{% url 'payments' %}" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">Wallet</a>
+        <a href="{% url 'profile' %}" style="text-decoration:none; color:var(--ink); font-size:14px; font-weight:500;">👤 Account</a>
+    </nav>
+</header>
+
+<main class="container">
+    <div class="page-header">
+        <h1>Activate Meal Subscription</h1>
+        <p>Confirm your start date and delivery doorstep for {{ plan.name }}</p>
+    </div>
+
+    {% if messages %}
+    <div>
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="subscribe-grid">
+            <!-- LEFT: FORM -->
+            <div class="card">
+                <h2 class="card-title">Schedule & Delivery Details</h2>
+
+                <div class="form-group">
+                    <label for="start_date">Choose Subscription Start Date</label>
+                    <input type="date" name="start_date" id="start_date" class="form-input" value="{{ today }}" min="{{ today }}" required>
+                    <small style="color:var(--muted); font-size:12px; margin-top:4px; display:block;">
+                        Your plan runs for {{ plan.duration_days }} continuous days.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="fulfilment">Receiving Method</label>
+                    <select name="fulfilment" id="fulfilment" class="form-input">
+                        <option value="delivery" selected>🛵 Home Delivery (Zero extra charge)</option>
+                        <option value="pickup">🏪 Kitchen Self Pickup</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="delivery_address">Delivery Address</label>
+                    <textarea name="delivery_address" id="delivery_address" rows="3" class="form-input" required>{{ profile.address }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="payment_method">Payment Method</label>
+                    <select name="payment_method" id="payment_method" class="form-input">
+                        {% if wallet_balance >= plan.price %}
+                        <option value="credit">👛 FoodieHub Wallet Credit (Balance: ₹{{ wallet_balance|floatformat:2 }})</option>
+                        {% endif %}
+                        <option value="cash" selected>💵 Cash on First Day Delivery</option>
+                        <option value="online">💳 Online Payment (UPI / NetBanking)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Confirm & Start Subscription →
+                </button>
+            </div>
+
+            <!-- RIGHT: PLAN OVERVIEW -->
+            <div>
+                <div class="plan-summary">
+                    <small style="color:#f59e0b; font-weight:bold; letter-spacing:1px;">{{ plan.get_plan_type_display|upper }}</small>
+                    <h2>{{ plan.name }}</h2>
+                    <div class="price">₹{{ plan.price|floatformat:0 }}</div>
+                    <p style="font-size:13px; color:#d1dfd8; line-height:1.6;">{{ plan.description }}</p>
+
+                    <ul>
+                        <li><b>{{ plan.total_meals }} total meals</b> included</li>
+                        <li><b>{{ plan.duration_days }} days</b> active schedule</li>
+                        {% for feature in plan.get_features_list %}
+                        <li>{{ feature }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+
+<footer style="background:#19241c; color:#fff; padding:45px 6% 25px; margin-top:60px; border-top:1px solid rgba(255,255,255,0.08);">
+    <div style="max-width:1080px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:35px; margin-bottom:30px;">
+        <div>
+            <a href="{% url 'home' %}" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:white;">
+                <span style="width:36px; height:36px; background:#e65c23; color:white; border-radius:50%; display:grid; place-items:center; font-family:'Playfair Display',serif; font-weight:700; font-size:18px;">F</span>
+                <span>
+                    <strong style="display:block; font-family:'Playfair Display',serif; font-size:18px;">FoodieHub</strong>
+                    <small style="font-size:9px; letter-spacing:1.5px; color:#ff9466; font-weight:700;">TASTE OF MADURAI</small>
+                </span>
+            </a>
+            <p style="margin-top:12px; font-size:13px; color:#c2d1c6; line-height:1.7;">
+                Homely flavours, authentic Madurai spice blends, fresh daily cooking, and doorstep delivery across Madurai city.
+            </p>
+        </div>
+        <div>
+            <h4 style="font-size:14px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">Contact Details</h4>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7; margin-bottom:8px;">
+                📍 <strong>Business Address:</strong><br>
+                Jaihindpuram, Madurai, Tamil Nadu, India
+            </p>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7;">
+                📞 <strong>Direct Kitchen Contact:</strong><br>
+                <a href="tel:6382787365" style="color:#ff9466; font-weight:700; font-size:15px; text-decoration:none;">6382787365</a>
+            </p>
+        </div>
+        <div>
+            <h4 style="font-size:14px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">Kitchen Hours</h4>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7;">
+                Monday – Sunday: 7:00 AM – 10:30 PM<br>
+                Doorstep delivery across Madurai: Periyar, Simmakkal, Anna Nagar, KK Nagar, Goripalayam &amp; Jaihindpuram.
+            </p>
+        </div>
+    </div>
+    <div style="max-width:1080px; margin:0 auto; padding-top:18px; border-top:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12px; color:#8f9f93;">
+        <span>Copyright &copy; 2026 FoodieHub – Taste of Madurai. All rights reserved.</span>
+        <span>📍 Jaihindpuram, Madurai &nbsp;|&nbsp; 📞 <a href="tel:6382787365" style="color:#ff9466; font-weight:700; text-decoration:none;">6382787365</a></span>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,899 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | FoodieHub – Taste of Madurai</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #e65c23;
+            --primary-dark: #c94a17;
+            --forest: #173c2e;
+            --cream: #fffaf3;
+            --card-bg: #ffffff;
+            --ink: #1f2421;
+            --muted: #6f7471;
+            --line: #ebdccf;
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #fdfaf6;
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        .site-header {
+            background: white;
+            border-bottom: 1px solid var(--line);
+            padding: 14px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--forest);
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--primary), #f5844c);
+            color: white;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .brand span strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--forest);
+        }
+
+        .brand span small {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 35px auto 70px;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: var(--forest);
+        }
+
+        .page-header p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* ALERTS */
+        .alert {
+            padding: 13px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .alert-info { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .alert-success { background: #def7ec; color: #03543f; border: 1px solid #bcf0da; }
+        .alert-error { background: #fde8e8; color: #b91c1c; border: 1px solid #f8b4b4; }
+
+        .order-card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.03);
+            transition: transform 0.2s;
+        }
+
+        .order-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f3ece4;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .order-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 19px;
+            color: var(--forest);
+        }
+
+        .order-header small {
+            color: var(--muted);
+            font-size: 12px;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-confirmed { background: #dbeafe; color: #1e40af; }
+        .badge-preparing { background: #fed7aa; color: #9a3412; }
+        .badge-out-for-delivery { background: #f3e8ff; color: #6b21a8; }
+        .badge-delivered { background: #dcfce7; color: #166534; }
+        .badge-cancelled { background: #fee2e2; color: #b91c1c; }
+
+        .order-items-list {
+            margin: 12px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .order-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            padding: 12px 14px;
+            background: #faf6f0;
+            border-radius: 8px;
+            font-size: 13px;
+            margin: 14px 0;
+        }
+
+        .order-meta-grid span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 2px;
+        }
+
+        .order-meta-grid strong {
+            color: var(--forest);
+        }
+
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .order-footer .total {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--forest);
+        }
+
+        .btn-view {
+            padding: 8px 16px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-cancel {
+            padding: 8px 14px;
+            background: #fee2e2;
+            color: #b91c1c;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-rate-order {
+            padding: 8px 14px;
+            background: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-rate-order:hover {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            transform: translateY(-1px);
+        }
+        .badge-reviewed {
+            padding: 7px 12px;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* REVIEW MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            place-items: center;
+            padding: 18px;
+        }
+        .modal-overlay.active {
+            display: grid;
+        }
+        .modal-card {
+            background: white;
+            border-radius: 16px;
+            max-width: 520px;
+            width: 100%;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+        @keyframes modalPop {
+            from { transform: scale(0.92) translateY(12px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #f3ece4;
+            padding-bottom: 14px;
+        }
+        .modal-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: var(--forest);
+            margin-bottom: 4px;
+        }
+        .modal-header p {
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .modal-close-btn {
+            background: #f3f4f6;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            color: #4b5563;
+            display: grid;
+            place-items: center;
+        }
+        .modal-close-btn:hover {
+            background: #e5e7eb;
+            color: #111827;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--forest);
+            margin-bottom: 6px;
+        }
+        .form-group select,
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            background: #fdfaf6;
+            transition: border-color 0.2s;
+        }
+        .form-group select:focus,
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+        /* STAR PICKER */
+        .star-picker-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .star-btn {
+            background: none;
+            border: none;
+            font-size: 32px;
+            color: #d1d5db;
+            cursor: pointer;
+            transition: color 0.15s, transform 0.15s;
+            padding: 0 2px;
+            line-height: 1;
+        }
+        .star-btn.active {
+            color: #f59e0b;
+        }
+        .star-btn:hover {
+            transform: scale(1.15);
+        }
+        .star-score-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: #b45309;
+            margin-top: 4px;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+        .btn-modal-cancel {
+            padding: 10px 18px;
+            background: #f3f4f6;
+            color: #4b5563;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-modal-submit {
+            padding: 10px 22px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-modal-submit:hover {
+            background: var(--primary-dark);
+        }
+
+        /* EMPTY STATE */
+        .empty-orders {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--border-radius);
+        }
+
+        .empty-orders .icon {
+            font-size: 55px;
+            margin-bottom: 14px;
+        }
+
+        .empty-orders h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: var(--forest);
+            margin-bottom: 8px;
+        }
+
+        .empty-orders p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .order-now-btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <a href="{% url 'home' %}" class="brand">
+        <span class="brand-mark">F</span>
+        <span>
+            <strong>FoodieHub</strong>
+            <small>TASTE OF MADURAI</small>
+        </span>
+    </a>
+    <nav class="nav-links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'home' %}#menu">Menu</a>
+        <a href="{% url 'subscriptions' %}">Meal Plans</a>
+        <a href="{% url 'my_orders' %}" style="color:var(--primary); font-weight:700;">Orders</a>
+        <a href="{% url 'cart' %}">Cart</a>
+        <a href="{% url 'payments' %}">Wallet</a>
+        <a href="{% url 'profile' %}">👤 My Account</a>
+        {% include 'food/_realtime_notifications.html' %}
+        <a href="{% url 'logout' %}">Logout</a>
+    </nav>
+</header>
+
+<main class="container">
+    <div class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+            <h1>My Orders</h1>
+            <p>Track your active meal orders, payment status, and transaction IDs</p>
+        </div>
+        <a href="{% url 'payments' %}" style="background:#173c2e; color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none; font-size:13.5px; font-weight:700;">
+            💳 View Payment History →
+        </a>
+    </div>
+
+    {% if messages %}
+    <div>
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% for ord in orders %}
+    <div class="order-card" id="order-card-{{ ord.order_number }}" data-order-number="{{ ord.order_number }}">
+        <div class="order-header">
+            <div>
+                <h2>Order #{{ ord.order_number }}</h2>
+                <small>Placed on {{ ord.created_at|date:"d M Y, h:i A" }} · Scheduled for: {{ ord.order_date }}</small>
+            </div>
+            <div>
+                <span class="badge order-status-badge {% if ord.display_status == 'Order Placed' %}badge-pending{% elif ord.display_status == 'Order Confirmed' %}badge-confirmed{% elif ord.display_status == 'Preparing' %}badge-preparing{% elif ord.display_status == 'Ready for Pickup' %}badge-confirmed{% elif ord.display_status == 'Out for Delivery' %}badge-out-for-delivery{% elif ord.display_status == 'Delivered' %}badge-delivered{% elif ord.display_status == 'Cancelled' %}badge-cancelled{% else %}badge-pending{% endif %}">
+                    {{ ord.display_status }}
+                </span>
+            </div>
+        </div>
+
+        {% if ord.display_status != 'Cancelled' %}
+        <div class="live-progress-wrap" style="margin:10px 0 14px;">
+            <div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; font-size:10.5px; text-align:center;">
+                <div class="lp-step" data-step="1" style="padding:5px 2px; border-radius:6px; font-weight:700; {% if ord.status_step_index >= 1 %}background:#def7ec; color:#03543f;{% else %}background:#f3f4f6; color:#9ca3af;{% endif %}">1. Placed</div>
+                <div class="lp-step" data-step="2" style="padding:5px 2px; border-radius:6px; font-weight:700; {% if ord.status_step_index >= 2 %}background:#def7ec; color:#03543f;{% else %}background:#f3f4f6; color:#9ca3af;{% endif %}">2. Confirmed</div>
+                <div class="lp-step" data-step="3" style="padding:5px 2px; border-radius:6px; font-weight:700; {% if ord.status_step_index >= 3 %}background:#def7ec; color:#03543f;{% else %}background:#f3f4f6; color:#9ca3af;{% endif %}">3. Preparing</div>
+                <div class="lp-step" data-step="4" style="padding:5px 2px; border-radius:6px; font-weight:700; {% if ord.status_step_index >= 4 %}background:#def7ec; color:#03543f;{% else %}background:#f3f4f6; color:#9ca3af;{% endif %}">4. Ready</div>
+                <div class="lp-step" data-step="5" style="padding:5px 2px; border-radius:6px; font-weight:700; {% if ord.status_step_index >= 5 %}background:#def7ec; color:#03543f;{% else %}background:#f3f4f6; color:#9ca3af;{% endif %}">5. On Way</div>
+                <div class="lp-step" data-step="6" style="padding:5px 2px; border-radius:6px; font-weight:700; {% if ord.status_step_index >= 6 %}background:#def7ec; color:#03543f;{% else %}background:#f3f4f6; color:#9ca3af;{% endif %}">6. Delivered</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="order-items-list">
+            {% for item in ord.items.all %}
+            <div>
+                • <b>{{ item.food_name }}</b> × {{ item.quantity }} &nbsp; (₹{{ item.subtotal|floatformat:0 }})
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="order-meta-grid">
+            <div>
+                <span>Receiving Mode</span>
+                <strong>{{ ord.get_fulfilment_display }}</strong>
+            </div>
+            <div>
+                <span>Payment Method</span>
+                <strong>{{ ord.get_payment_method_display }} ({{ ord.get_payment_mode_display }})</strong>
+            </div>
+            <div>
+                <span>Payment Status</span>
+                <strong>
+                    {% if ord.effective_payment_status == 'Completed' %}
+                    <span style="color:#166534;">✓ Completed</span>
+                    {% elif ord.effective_payment_status == 'Failed' %}
+                    <span style="color:#b91c1c;">❌ Failed</span>
+                    {% else %}
+                    <span style="color:#92400e;">⏳ {{ ord.effective_payment_status }}</span>
+                    {% endif %}
+                </strong>
+            </div>
+            <div>
+                <span>Transaction ID</span>
+                <strong style="font-family:ui-monospace,monospace; font-size:12px;">{{ ord.effective_transaction_id }}</strong>
+            </div>
+            <div>
+                <span>Delivery Address</span>
+                <strong>{{ ord.delivery_address|truncatechars:35 }}</strong>
+            </div>
+        </div>
+        {% if ord.latest_payment and ord.latest_payment.status == 'failed' and ord.latest_payment.failure_reason %}
+        <div style="margin:8px 0; padding:9px 12px; border-radius:8px; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; font-size:12.5px;">
+            Payment issue: {{ ord.latest_payment.failure_reason }} — No stock was deducted. Click "Retry Razorpay Pay" below to try again.
+        </div>
+        {% endif %}
+
+        <div class="order-footer">
+            <div class="total">Total: ₹{{ ord.total_amount|floatformat:2 }}</div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                {% if ord.status == 'Delivered' %}
+                    {% if ord.reviews.exists %}
+                    <span class="badge-reviewed">★ Reviewed</span>
+                    {% else %}
+                    <button type="button" class="btn-rate-order"
+                            onclick="openReviewModal('{{ ord.order_number }}', '{{ ord.id }}', [{% for itm in ord.items.all %}{% if itm.food_item %}{id: {{ itm.food_item.id }}, name: '{{ itm.food_name|escapejs }}'}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %}])">
+                        ⭐ Rate &amp; Review
+                    </button>
+                    {% endif %}
+                {% endif %}
+                <a href="{% url 'order_confirmation' ord.order_number %}" class="btn-view">Live Tracker →</a>
+                {% if ord.status == 'Pending' and ord.payment_method == 'razorpay' %}
+                <button type="button" onclick="retryMyOrderPayment('{{ ord.order_number }}')" style="padding:8px 14px; background:#173c2e; color:#fff; border:none; border-radius:6px; font-size:13px; font-weight:700; cursor:pointer;">💳 Retry Razorpay Pay</button>
+                {% endif %}
+                {% if ord.status == 'Pending' or ord.status == 'Order Placed' or ord.status == 'Confirmed' or ord.status == 'Order Confirmed' %}
+                <a href="{% url 'cancel_order' ord.order_number %}" class="btn-cancel" onclick="return confirm('Cancel this order?');">Cancel</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-orders">
+        <div class="icon">📦</div>
+        <h2>No Orders Yet</h2>
+        <p>You haven't placed any food orders with FoodieHub yet. Enjoy freshly prepared Madurai meals delivered to your door.</p>
+        <a href="{% url 'home' %}#menu" class="order-now-btn">Explore Menu & Order Now →</a>
+    </div>
+    {% endfor %}
+</main>
+
+<footer style="background:#19241c; color:#fff; padding:45px 6% 25px; margin-top:60px; border-top:1px solid rgba(255,255,255,0.08);">
+    <div style="max-width:1080px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:35px; margin-bottom:30px;">
+        <div>
+            <a href="{% url 'home' %}" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:white;">
+                <span style="width:36px; height:36px; background:#e65c23; color:white; border-radius:50%; display:grid; place-items:center; font-family:'Playfair Display',serif; font-weight:700; font-size:18px;">F</span>
+                <span>
+                    <strong style="display:block; font-family:'Playfair Display',serif; font-size:18px;">FoodieHub</strong>
+                    <small style="font-size:9px; letter-spacing:1.5px; color:#ff9466; font-weight:700;">TASTE OF MADURAI</small>
+                </span>
+            </a>
+            <p style="margin-top:12px; font-size:13px; color:#c2d1c6; line-height:1.7;">
+                Homely flavours, authentic Madurai spice blends, fresh daily cooking, and doorstep delivery across Madurai city.
+            </p>
+        </div>
+        <div>
+            <h4 style="font-size:14px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">Contact Details</h4>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7; margin-bottom:8px;">
+                📍 <strong>Business Address:</strong><br>
+                Jaihindpuram, Madurai, Tamil Nadu, India
+            </p>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7;">
+                📞 <strong>Direct Kitchen Contact:</strong><br>
+                <a href="tel:6382787365" style="color:#ff9466; font-weight:700; font-size:15px; text-decoration:none;">6382787365</a>
+            </p>
+        </div>
+        <div>
+            <h4 style="font-size:14px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">Kitchen Hours</h4>
+            <p style="font-size:13px; color:#c2d1c6; line-height:1.7;">
+                Monday – Sunday: 7:00 AM – 10:30 PM<br>
+                Doorstep delivery across Madurai: Periyar, Simmakkal, Anna Nagar, KK Nagar, Goripalayam &amp; Jaihindpuram.
+            </p>
+        </div>
+    </div>
+    <div style="max-width:1080px; margin:0 auto; padding-top:18px; border-top:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12px; color:#8f9f93;">
+        <span>Copyright &copy; 2026 FoodieHub – Taste of Madurai. All rights reserved.</span>
+        <span>📍 Jaihindpuram, Madurai &nbsp;|&nbsp; 📞 <a href="tel:6382787365" style="color:#ff9466; font-weight:700; text-decoration:none;">6382787365</a></span>
+    </div>
+</footer>
+
+<!-- RATE & REVIEW MODAL -->
+<div class="modal-overlay" id="reviewModalOverlay" onclick="if(event.target === this) closeReviewModal();">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-header">
+            <div>
+                <h3 id="modalTitle">Rate &amp; Review Your Food</h3>
+                <p id="modalSubtitle">Delivered Order</p>
+            </div>
+            <button type="button" class="modal-close-btn" onclick="closeReviewModal()" aria-label="Close modal">&times;</button>
+        </div>
+
+        <form action="{% url 'submit_review' %}" method="POST" id="modalReviewForm">
+            {% csrf_token %}
+            <input type="hidden" name="order_number" id="modalOrderNumber" value="">
+            <input type="hidden" name="order_id" id="modalOrderId" value="">
+            <input type="hidden" name="rating" id="modalRating" value="5">
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+            <!-- DISH SELECT (IF ANY) -->
+            <div class="form-group" id="modalDishGroup">
+                <label for="modalFoodItem">Select Dish (Optional)</label>
+                <select name="food_item" id="modalFoodItem">
+                    <option value="">Entire Order / General Feedback</option>
+                </select>
+            </div>
+
+            <!-- STAR RATING -->
+            <div class="form-group">
+                <label>Overall Food Quality &amp; Taste</label>
+                <div class="star-picker-wrap" id="modalStarPicker">
+                    <button type="button" class="star-btn active" data-score="1" aria-label="1 star">★</button>
+                    <button type="button" class="star-btn active" data-score="2" aria-label="2 stars">★</button>
+                    <button type="button" class="star-btn active" data-score="3" aria-label="3 stars">★</button>
+                    <button type="button" class="star-btn active" data-score="4" aria-label="4 stars">★</button>
+                    <button type="button" class="star-btn active" data-score="5" aria-label="5 stars">★</button>
+                </div>
+                <div class="star-score-text" id="modalStarHint">5/5 - Outstanding! Authentic Madurai taste.</div>
+            </div>
+
+            <!-- HEADLINE -->
+            <div class="form-group">
+                <label for="modalHeadline">Review Title</label>
+                <input type="text" id="modalHeadline" name="headline" placeholder="e.g. Crispy, hot, and authentic salna!" maxlength="150">
+            </div>
+
+            <!-- COMMENT -->
+            <div class="form-group">
+                <label for="modalComment">Detailed Feedback *</label>
+                <textarea id="modalComment" name="comment" rows="3" required placeholder="Tell us what you liked about the flavor, temperature, texture, or packaging..."></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-cancel" onclick="closeReviewModal()">Cancel</button>
+                <button type="submit" class="btn-modal-submit">Submit Rating &amp; Review ★</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    function getOrderCookie(name) {
+        const val = document.cookie.split('; ').find(r => r.startsWith(name + '='));
+        return val ? decodeURIComponent(val.split('=')[1]) : '';
+    }
+
+    async function retryMyOrderPayment(orderNumber) {
+        try {
+            const res = await fetch(`/payments/retry/${orderNumber}/?format=json`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getOrderCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            const data = await res.json();
+            if (!data.success) {
+                alert(data.error || 'Could not start Razorpay retry.');
+                return;
+            }
+            const rzp = new Razorpay({
+                key: data.key_id,
+                amount: data.amount_paise,
+                currency: data.currency || 'INR',
+                name: 'FoodieHub – Taste of Madurai',
+                description: 'Order #' + data.order_number,
+                order_id: data.razorpay_order_id,
+                prefill: { name: data.customer_name || '', contact: data.phone_number || '' },
+                theme: { color: '#e65c23' },
+                handler: async function (resp) {
+                    const fd = new FormData();
+                    fd.append('razorpay_order_id', resp.razorpay_order_id);
+                    fd.append('razorpay_payment_id', resp.razorpay_payment_id);
+                    fd.append('razorpay_signature', resp.razorpay_signature);
+                    fd.append('order_number', data.order_number);
+                    fd.append('purpose', 'order');
+                    const vr = await fetch("{% url 'verify_payment' %}", {
+                        method: 'POST',
+                        headers: { 'X-CSRFToken': getOrderCookie('csrftoken') },
+                        body: fd
+                    });
+                    const vd = await vr.json();
+                    if (vd.status === 'success') window.location.href = vd.redirect_url;
+                    else alert(vd.message || 'Verification failed.');
+                },
+                modal: {
+                    ondismiss: function () {
+                        alert('Payment window closed before completion. You can click Retry Razorpay Pay anytime.');
+                    }
+                }
+            });
+            rzp.on('payment.failed', async function (resp) {
+                const fd = new FormData();
+                fd.append('razorpay_order_id', (resp.error && resp.error.metadata && resp.error.metadata.order_id) || data.razorpay_order_id);
+                fd.append('razorpay_payment_id', (resp.error && resp.error.metadata && resp.error.metadata.payment_id) || '');
+                fd.append('error_description', (resp.error && resp.error.description) || 'Payment failed');
+                fd.append('order_number', data.order_number);
+                await fetch("{% url 'razorpay_payment_failed' %}", {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getOrderCookie('csrftoken') },
+                    body: fd
+                }).catch(() => {});
+                alert('Payment failed: ' + ((resp.error && resp.error.description) || 'Gateway error') + '. No stock was deducted; you can retry payment.');
+                window.location.reload();
+            });
+            rzp.open();
+        } catch (err) {
+            alert('Unable to reach Razorpay checkout right now.');
+        }
+    }
+
+    const starHints = {
+        1: "1/5 - Poor · Did not meet expectations.",
+        2: "2/5 - Fair · Needs improvement.",
+        3: "3/5 - Good · Standard taste.",
+        4: "4/5 - Very Good · Delicious and fresh!",
+        5: "5/5 - Outstanding! Authentic Madurai taste."
+    };
+
+    function setModalRating(val) {
+        document.getElementById('modalRating').value = val;
+        const btns = document.querySelectorAll('#modalStarPicker .star-btn');
+        btns.forEach((btn, idx) => {
+            if (idx < val) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        document.getElementById('modalStarHint').textContent = starHints[val] || (val + "/5 Stars");
+    }
+
+    document.querySelectorAll('#modalStarPicker .star-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const score = parseInt(this.getAttribute('data-score'), 10);
+            setModalRating(score);
+        });
+    });
+
+    function openReviewModal(orderNum, orderId, dishes) {
+        document.getElementById('modalOrderNumber').value = orderNum;
+        document.getElementById('modalOrderId').value = orderId;
+        document.getElementById('modalSubtitle').textContent = "Order #" + orderNum + " (Delivered)";
+        
+        // Reset fields
+        setModalRating(5);
+        document.getElementById('modalHeadline').value = '';
+        document.getElementById('modalComment').value = '';
+
+        // Populate dishes
+        const select = document.getElementById('modalFoodItem');
+        select.innerHTML = '<option value="">Entire Order / General Feedback</option>';
+        if (dishes && dishes.length > 0) {
+            dishes.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d.id;
+                opt.textContent = d.name;
+                select.appendChild(opt);
+            });
+            document.getElementById('modalDishGroup').style.display = 'block';
+        } else {
+            document.getElementById('modalDishGroup').style.display = 'none';
+        }
+
+        document.getElementById('reviewModalOverlay').classList.add('active');
+    }
+
+    function closeReviewModal() {
+        document.getElementById('reviewModalOverlay').classList.remove('active');
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeReviewModal();
+        }
+    });
+
+    // Real-time Socket.IO listener for instant My Orders status updates
+    window.onRealtimeOrderStatusUpdated = function (order) {
+        if (!order || !order.order_number) return;
+        const card = document.getElementById('order-card-' + order.order_number);
+        if (!card) return;
+
+        const badge = card.querySelector('.order-status-badge');
+        if (badge) {
+            badge.textContent = order.display_status;
+            badge.className = 'badge order-status-badge ';
+            if (order.display_status === 'Delivered') badge.classList.add('badge-delivered');
+            else if (order.display_status === 'Cancelled') badge.classList.add('badge-cancelled');
+            else if (order.display_status === 'Preparing') badge.classList.add('badge-preparing');
+            else if (order.display_status === 'Out for Delivery') badge.classList.add('badge-out-for-delivery');
+            else if (order.display_status === 'Order Confirmed' || order.display_status === 'Ready for Pickup') badge.classList.add('badge-confirmed');
+            else badge.classList.add('badge-pending');
+        }
+
+        const progressWrap = card.querySelector('.live-progress-wrap');
+        if (progressWrap) {
+            if (order.display_status === 'Cancelled') {
+                progressWrap.style.display = 'none';
+            } else {
+                progressWrap.querySelectorAll('.lp-step').forEach(el => {
+                    const stepNum = parseInt(el.dataset.step || '0', 10);
+                    if (stepNum <= order.step_index) {
+                        el.style.background = '#def7ec';
+                        el.style.color = '#03543f';
+                    } else {
+                        el.style.background = '#f3f4f6';
+                        el.style.color = '#9ca3af';
+                    }
+                });
+            }
+        }
+
+        if (order.step_index >= 3 || order.display_status === 'Cancelled') {
+            const cancelBtn = card.querySelector('.btn-cancel');
+            if (cancelBtn) cancelBtn.style.display = 'none';
+        }
+    };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,371 @@
+{% if user.is_authenticated %}
+<style>
+    .notif-bell-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+    }
+    .notif-bell-btn {
+        background: #fff7ee;
+        border: 1px solid #ebdccf;
+        color: #173c2e;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        position: relative;
+        font-size: 16px;
+        transition: all 0.2s;
+    }
+    .notif-bell-btn:hover {
+        background: #fdeee2;
+        border-color: #e65c23;
+    }
+    .notif-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #e65c23;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(230, 92, 35, 0.4);
+    }
+    .notif-badge.empty {
+        display: none;
+    }
+    .sio-status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #9ca3af;
+        display: inline-block;
+        margin-right: 4px;
+    }
+    .sio-status-dot.connected {
+        background: #22c55e;
+        box-shadow: 0 0 6px #22c55e;
+    }
+    .notif-dropdown {
+        position: absolute;
+        top: 46px;
+        right: 0;
+        width: 340px;
+        max-width: 92vw;
+        background: #ffffff;
+        border: 1px solid #ebdccf;
+        border-radius: 14px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
+        z-index: 2500;
+        display: none;
+        overflow: hidden;
+        text-align: left;
+    }
+    .notif-dropdown.open {
+        display: block;
+    }
+    .notif-dd-head {
+        padding: 12px 15px;
+        background: #fffaf3;
+        border-bottom: 1px solid #ebdccf;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .notif-dd-head strong {
+        font-size: 13px;
+        color: #173c2e;
+    }
+    .notif-mark-btn {
+        background: none;
+        border: none;
+        color: #e65c23;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .notif-list {
+        max-height: 320px;
+        overflow-y: auto;
+    }
+    .notif-item {
+        display: block;
+        padding: 11px 15px;
+        border-bottom: 1px solid #f4ece4;
+        text-decoration: none;
+        color: #1f2421;
+        transition: background 0.15s;
+    }
+    .notif-item:hover {
+        background: #fffaf3;
+    }
+    .notif-item.unread {
+        background: #fff7ed;
+        border-left: 3px solid #e65c23;
+    }
+    .notif-item-title {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #173c2e;
+        margin-bottom: 2px;
+    }
+    .notif-item-msg {
+        font-size: 11.5px;
+        color: #575d59;
+        line-height: 1.4;
+    }
+    .notif-item-time {
+        font-size: 10px;
+        color: #8f9491;
+        margin-top: 4px;
+    }
+    .rt-toast-banner {
+        position: fixed;
+        top: 76px;
+        right: 20px;
+        z-index: 3000;
+        background: #173c2e;
+        color: #fff;
+        padding: 13px 18px;
+        border-radius: 12px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+        border-left: 4px solid #e65c23;
+        max-width: 340px;
+        display: none;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+    .rt-toast-banner.show {
+        display: block;
+    }
+</style>
+
+<div class="notif-bell-wrap" id="notifBellWrap">
+    <button type="button" class="notif-bell-btn" id="notifBellBtn" aria-label="Notifications" title="Notifications">
+        🔔
+        <span class="notif-badge {% if unread_notifications_count == 0 %}empty{% endif %}" id="notifBadge">
+            {{ unread_notifications_count }}
+        </span>
+    </button>
+
+    <div class="notif-dropdown" id="notifDropdown">
+        <div class="notif-dd-head">
+            <div>
+                <strong>Notifications</strong>
+                <div style="font-size:10px; color:#6f7471; margin-top:2px;">
+                    <span class="sio-status-dot" id="sioStatusDot"></span>
+                    <span id="sioStatusText">Connecting live...</span>
+                </div>
+            </div>
+            <button type="button" class="notif-mark-btn" id="markAllReadBtn">Mark all read</button>
+        </div>
+        <div class="notif-list" id="notifList">
+            {% for n in recent_notifications %}
+            <a href="{{ n.link|default:'#' }}" class="notif-item {% if not n.is_read %}unread{% endif %}" data-notif-id="{{ n.id }}">
+                <div class="notif-item-title">{{ n.title }}</div>
+                <div class="notif-item-msg">{{ n.message }}</div>
+                <div class="notif-item-time">{{ n.created_at|date:"d M, h:i A" }}</div>
+            </a>
+            {% empty %}
+            <div class="notif-empty" id="notifEmptyState" style="padding:24px 15px; text-align:center; font-size:12px; color:#6f7471;">
+                No notifications yet. Live order updates will appear here.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="rt-toast-banner" id="rtToastBanner" role="status" aria-live="polite">
+    <strong id="rtToastTitle" style="display:block; margin-bottom:3px; color:#fed7aa;"></strong>
+    <span id="rtToastMsg"></span>
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+<script>
+(function () {
+    const SOCKET_URL = "{{ SOCKETIO_SERVER_URL|escapejs }}";
+    const SOCKET_TOKEN = "{{ socket_token|escapejs }}";
+
+    const bellBtn = document.getElementById('notifBellBtn');
+    const dropdown = document.getElementById('notifDropdown');
+    const badge = document.getElementById('notifBadge');
+    const notifList = document.getElementById('notifList');
+    const markAllBtn = document.getElementById('markAllReadBtn');
+    const statusDot = document.getElementById('sioStatusDot');
+    const statusText = document.getElementById('sioStatusText');
+    const rtBanner = document.getElementById('rtToastBanner');
+    const rtTitle = document.getElementById('rtToastTitle');
+    const rtMsg = document.getElementById('rtToastMsg');
+
+    function getCookie(name) {
+        const val = document.cookie.split('; ').find(r => r.startsWith(name + '='));
+        return val ? decodeURIComponent(val.split('=')[1]) : '';
+    }
+
+    window.playFoodieChime = function () {
+        if (window.foodieSoundMuted) return;
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx();
+            const now = ctx.currentTime;
+            [523.25, 659.25, 783.99].forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+                gain.gain.setValueAtTime(0.08, now + idx * 0.09);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + idx * 0.09);
+                osc.stop(now + idx * 0.09 + 0.26);
+            });
+        } catch (e) {}
+    };
+
+    let rtTimeout;
+    window.showRealtimeToast = function (title, message) {
+        if (!rtBanner) return;
+        rtTitle.textContent = title || 'Notification';
+        rtMsg.textContent = message || '';
+        rtBanner.classList.add('show');
+        clearTimeout(rtTimeout);
+        rtTimeout = setTimeout(() => rtBanner.classList.remove('show'), 5000);
+    };
+
+    function updateBadgeCount(count) {
+        if (!badge) return;
+        const n = Math.max(0, parseInt(count || 0, 10));
+        badge.textContent = n;
+        if (n > 0) {
+            badge.classList.remove('empty');
+        } else {
+            badge.classList.add('empty');
+        }
+    }
+
+    function prependNotificationItem(notif) {
+        if (!notifList) return;
+        const emptyEl = document.getElementById('notifEmptyState');
+        if (emptyEl) emptyEl.remove();
+
+        const item = document.createElement('a');
+        item.href = notif.link || '#';
+        item.className = 'notif-item unread';
+        if (notif.id) item.dataset.notifId = notif.id;
+        item.innerHTML = `
+            <div class="notif-item-title"></div>
+            <div class="notif-item-msg"></div>
+            <div class="notif-item-time"></div>
+        `;
+        item.querySelector('.notif-item-title').textContent = notif.title || 'Update';
+        item.querySelector('.notif-item-msg').textContent = notif.message || '';
+        item.querySelector('.notif-item-time').textContent = notif.created_at || 'Just now';
+        notifList.prepend(item);
+    }
+
+    if (bellBtn && dropdown) {
+        bellBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            dropdown.classList.toggle('open');
+        });
+        document.addEventListener('click', function (e) {
+            if (!dropdown.contains(e.target) && e.target !== bellBtn) {
+                dropdown.classList.remove('open');
+            }
+        });
+    }
+
+    if (markAllBtn) {
+        markAllBtn.addEventListener('click', function () {
+            fetch("{% url 'api_notifications_mark_read' %}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    updateBadgeCount(data.unread_count || 0);
+                    document.querySelectorAll('.notif-item.unread').forEach(el => el.classList.remove('unread'));
+                }
+            })
+            .catch(() => {});
+        });
+    }
+
+    // Initialize real Socket.IO client connection with graceful disconnect fallback
+    if (typeof io !== 'undefined' && SOCKET_TOKEN && SOCKET_URL) {
+        try {
+            const socket = io(SOCKET_URL, {
+                auth: { token: SOCKET_TOKEN },
+                transports: ['websocket', 'polling'],
+                reconnectionAttempts: 10,
+                timeout: 5000
+            });
+            window.foodieSocket = socket;
+
+            socket.on('connect', function () {
+                if (statusDot) statusDot.classList.add('connected');
+                if (statusText) statusText.textContent = 'Live connected';
+            });
+
+            socket.on('disconnect', function () {
+                if (statusDot) statusDot.classList.remove('connected');
+                if (statusText) statusText.textContent = 'Offline (auto-retrying)';
+            });
+
+            socket.on('connect_error', function () {
+                if (statusDot) statusDot.classList.remove('connected');
+                if (statusText) statusText.textContent = 'Offline mode';
+            });
+
+            socket.on('notification', function (notif) {
+                prependNotificationItem(notif);
+                const current = parseInt((badge && badge.textContent) || '0', 10) || 0;
+                updateBadgeCount(current + 1);
+                window.showRealtimeToast(notif.title, notif.message);
+                if (notif.event_type === 'new_order' || notif.event_type === 'order_status' || notif.event_type === 'order_cancelled') {
+                    window.playFoodieChime();
+                }
+            });
+
+            socket.on('new_order', function (order) {
+                window.playFoodieChime();
+                if (typeof window.onRealtimeNewOrder === 'function') {
+                    window.onRealtimeNewOrder(order);
+                }
+            });
+
+            socket.on('order_status_updated', function (order) {
+                if (typeof window.onRealtimeOrderStatusUpdated === 'function') {
+                    window.onRealtimeOrderStatusUpdated(order);
+                }
+            });
+
+            socket.on('stock_updated', function (stock) {
+                if (typeof window.onRealtimeStockUpdated === 'function') {
+                    window.onRealtimeStockUpdated(stock);
+                }
+            });
+        } catch (err) {
+            if (statusText) statusText.textContent = 'Offline mode';
+        }
+    } else if (statusText) {
+        statusText.textContent = 'Offline mode';
+    }
+})();
+</script>
+{% endif %}

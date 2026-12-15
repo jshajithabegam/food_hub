@@ -1,0 +1,1033 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Portal & Admin Management | FoodieHub</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #e65c23;
+            --primary-dark: #c94a17;
+            --forest: #173c2e;
+            --forest-light: #255d47;
+            --cream: #fffaf3;
+            --card-bg: #ffffff;
+            --ink: #1f2421;
+            --muted: #6f7471;
+            --line: #ebdccf;
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #fdfaf6;
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        .site-header {
+            background: #173c2e;
+            color: white;
+            padding: 14px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            background: var(--primary);
+            color: white;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .brand-text strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            line-height: 1.1;
+        }
+
+        .brand-text small {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: #f7b28d;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #d1fae5;
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px 60px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 26px;
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: var(--forest);
+            margin: 4px 0 0;
+        }
+
+        /* KPI METRICS */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--line);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+        }
+
+        .metric-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--muted);
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--forest);
+        }
+
+        .metric-sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* POPULAR DISHES PILLS */
+        .popular-section {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 18px 24px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .popular-label {
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--forest);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dish-pill {
+            background: #fff8f5;
+            border: 1px solid #fbdcd0;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #9a3412;
+        }
+
+        /* TABS */
+        .tabs-header {
+            display: flex;
+            gap: 10px;
+            border-bottom: 2px solid var(--line);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 12px 18px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            position: relative;
+            bottom: -2px;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        /* TABLES */
+        .table-wrap {
+            background: white;
+            border-radius: var(--radius);
+            border: 1px solid var(--line);
+            overflow-x: auto;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.02);
+        }
+
+        table.admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        table.admin-table th {
+            background: #faf6f0;
+            padding: 12px 16px;
+            font-weight: 700;
+            color: var(--forest);
+            text-align: left;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+
+        table.admin-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f2e9e1;
+            vertical-align: middle;
+        }
+
+        table.admin-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-pending { background: #fef08a; color: #854d0e; }
+        .badge-confirmed { background: #dbeafe; color: #1e40af; }
+        .badge-preparing { background: #fed7aa; color: #9a3412; }
+        .badge-out_for_delivery { background: #e9d5ff; color: #6b21a8; }
+        .badge-delivered { background: #def7ec; color: #03543f; }
+        .badge-cancelled { background: #fde8e8; color: #9b1c1c; }
+        .badge-active { background: #def7ec; color: #03543f; }
+
+        .btn-status-save {
+            background: var(--forest);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-toggle-avail {
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-avail {
+            background: #def7ec;
+            color: #03543f;
+        }
+
+        .btn-soldout {
+            background: #fde8e8;
+            color: #9b1c1c;
+        }
+
+        .price-form {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .price-input {
+            width: 70px;
+            padding: 4px 6px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .alert {
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .alert-success { background: #def7ec; color: #03543f; border: 1px solid #bcf0da; }
+        .alert-error { background: #fde8e8; color: #9b1c1c; border: 1px solid #f8b4b4; }
+    </style>
+</head>
+<body>
+
+    <!-- ADMIN HEADER -->
+    <header class="site-header">
+        <a href="{% url 'home' %}" class="brand">
+            <span class="brand-mark">F</span>
+            <span class="brand-text">
+                <strong>FoodieHub</strong>
+                <small>OWNER & ADMIN ROOM</small>
+            </span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="{% url 'home' %}">View Website</a>
+            <a href="{% url 'kitchen_dashboard' %}">👨‍🍳 Kitchen Queue</a>
+            <a href="{% url 'admin_dashboard' %}" class="active">Admin Dashboard</a>
+            <a href="/admin/" target="_blank">Django Admin (Detailed) ↗</a>
+            {% include 'food/_realtime_notifications.html' %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'success' }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        <div class="page-header">
+            <div>
+                <span class="eyebrow">MADURAI KITCHEN & DISPATCH OPERATIONS</span>
+                <h1 class="page-title">Executive Command Center</h1>
+            </div>
+            <div style="font-size:13px; color:var(--muted); text-align:right;">
+                Logged in as <strong>{{ user.username }}</strong> (Administrator)
+            </div>
+        </div>
+
+        <!-- 5 KPI METRICS CARDS -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Total Revenue</div>
+                <div class="metric-value">₹{{ total_revenue|floatformat:2 }}</div>
+                <div class="metric-sub">Across orders & meal subscriptions</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">Total Orders</div>
+                <div class="metric-value">{{ total_orders }}</div>
+                <div class="metric-sub">Orders placed on platform</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label" style="color:#b45309;">Pending Orders</div>
+                <div class="metric-value" style="color:#b45309;">{{ pending_orders_count }}</div>
+                <div class="metric-sub">Orders requiring kitchen dispatch</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">Active Subscriptions</div>
+                <div class="metric-value" style="color:#059669;">{{ active_subscriptions_count }}</div>
+                <div class="metric-sub">Customers enjoying daily meal plans</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">Registered Customers</div>
+                <div class="metric-value">{{ total_customers }}</div>
+                <div class="metric-sub">Customers with mobile & doorstep map</div>
+            </div>
+        </div>
+
+        <!-- POPULAR DISHES -->
+        {% if popular_foods %}
+        <div class="popular-section">
+            <span class="popular-label">🔥 Most Popular Dishes Ordered:</span>
+            {% for dish in popular_foods %}
+            <span class="dish-pill">{{ dish.food_name }} ({{ dish.total_quantity }} sold)</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- TABS HEADER -->
+        <div class="tabs-header">
+            <button class="tab-btn active" onclick="switchAdminTab('orders')">
+                📦 Order Management ({{ recent_orders.count }})
+            </button>
+            <button class="tab-btn" onclick="switchAdminTab('foods')">
+                🍛 Food Catalog & Availability ({{ foods.count }})
+            </button>
+            <button class="tab-btn" onclick="switchAdminTab('subs')">
+                🍱 Meal Subscriptions ({{ subscriptions.count }})
+            </button>
+            <button class="tab-btn" onclick="switchAdminTab('customers')">
+                👥 Customer Directory ({{ customers.count }})
+            </button>
+            <button class="tab-btn" onclick="switchAdminTab('payments')">
+                💳 Verified Payments ({{ payments.count }})
+            </button>
+        </div>
+
+        <!-- TAB 1: ORDER MANAGEMENT -->
+        <div id="tab-orders" class="tab-pane active">
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer & Phone</th>
+                            <th>Date</th>
+                            <th>Fulfilment & Address</th>
+                            <th>Items Ordered</th>
+                            <th>Amount</th>
+                            <th>Payment</th>
+                            <th>Current Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminOrdersTableBody">
+                        {% for ord in recent_orders %}
+                        <tr id="admin-order-row-{{ ord.order_number }}" data-order-number="{{ ord.order_number }}">
+                            <td><strong>#{{ ord.order_number }}</strong></td>
+                            <td>
+                                <strong>{{ ord.user.username }}</strong>
+                                <br><small style="color:var(--muted);">{{ ord.phone_number }}</small>
+                            </td>
+                            <td>{{ ord.order_date }}</td>
+                            <td>
+                                <strong>{{ ord.get_fulfilment_display }}</strong>
+                                <br><small style="color:var(--muted);">{{ ord.delivery_address|truncatechars:42|default:'Kitchen Pickup' }}</small>
+                                {% if ord.fulfilment == 'delivery' and ord.delivery_latitude and ord.delivery_longitude %}
+                                <div style="margin-top:4px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                                    <button type="button"
+                                            onclick="openAdminLocationModal('{{ ord.order_number }}', '{{ ord.user.username|escapejs }}', '{{ ord.phone_number|escapejs }}', '{{ ord.delivery_address|escapejs }}', {{ ord.delivery_latitude }}, {{ ord.delivery_longitude }})"
+                                            style="background:#fff7ee; color:var(--primary-dark); border:1px solid #fed7aa; padding:2px 7px; border-radius:5px; font-size:11px; font-weight:700; cursor:pointer;">
+                                         View Customer Location
+                                    </button>
+                                    <a href="https://www.openstreetmap.org/?mlat={{ ord.delivery_latitude }}&mlon={{ ord.delivery_longitude }}#map=16/{{ ord.delivery_latitude }}/{{ ord.delivery_longitude }}" target="_blank" style="font-size:11px; font-weight:700; color:#173c2e; text-decoration:none;">
+                                        OpenStreetMap ↗
+                                    </a>
+                                    <span id="admin-live-gps-{{ ord.order_number }}" style="display:none; font-size:11px; font-weight:700; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; padding:1px 6px; border-radius:5px;"></span>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <ul style="list-style:none; padding:0; margin:0; font-size:12px;">
+                                    {% for item in ord.items.all %}
+                                    <li>{{ item.food_name }} x {{ item.quantity }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </td>
+                            <td><strong>₹{{ ord.total_amount|floatformat:2 }}</strong></td>
+                            <td>
+                                {{ ord.payment_method|title }}
+                                <br><small style="color:var(--muted);">({{ ord.payment_mode|title }})</small>
+                            </td>
+                            <td>
+                                <span class="badge order-status-pill badge-{{ ord.status|lower }}">{{ ord.display_status }}</span>
+                            </td>
+                            <td>
+                                <form method="POST" action="{% url 'admin_update_order_status' ord.id %}" class="admin-status-form" data-order-id="{{ ord.id }}" style="display:flex; gap:6px;">
+                                    {% csrf_token %}
+                                    <select name="status" style="padding:4px 6px; font-size:12px; border-radius:6px; border:1px solid var(--line);">
+                                        <option value="Order Placed" {% if ord.display_status == 'Order Placed' %}selected{% endif %}>Order Placed</option>
+                                        <option value="Order Confirmed" {% if ord.display_status == 'Order Confirmed' %}selected{% endif %}>Order Confirmed</option>
+                                        <option value="Preparing" {% if ord.display_status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                                        <option value="Ready for Pickup" {% if ord.display_status == 'Ready for Pickup' %}selected{% endif %}>Ready for Pickup</option>
+                                        <option value="Out for Delivery" {% if ord.display_status == 'Out for Delivery' %}selected{% endif %}>Out for Delivery</option>
+                                        <option value="Delivered" {% if ord.display_status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                                        <option value="Cancelled" {% if ord.display_status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                                    </select>
+                                    <button type="submit" class="btn-status-save">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr id="adminNoOrdersRow"><td colspan="9" style="text-align:center; padding:30px; color:var(--muted);">No orders yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 2: FOOD MENU, STOCK & IMAGE MANAGEMENT -->
+        <div id="tab-foods" class="tab-pane">
+            <!-- Stock Overview Pills & Filters -->
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="dish-pill" style="cursor:pointer; border:1px solid var(--forest); background:var(--forest); color:#fff;" onclick="filterAdminFoods('all')">All ({{ foods.count }})</button>
+                    <button type="button" class="dish-pill" style="cursor:pointer; background:#dcfce7; color:#166534; border-color:#86efac;" onclick="filterAdminFoods('instock')">✅ In Stock ({{ in_stock_count }})</button>
+                    <button type="button" class="dish-pill" style="cursor:pointer; background:#fef3c7; color:#92400e; border-color:#fde68a;" onclick="filterAdminFoods('low')">⚠️ Low Stock ({{ low_stock_count }})</button>
+                    <button type="button" class="dish-pill" style="cursor:pointer; background:#fee2e2; color:#b91c1c; border-color:#fecaca;" onclick="filterAdminFoods('out')">❌ Out of Stock ({{ out_of_stock_count }})</button>
+                </div>
+            </div>
+
+            <!-- Add New Food Item Form -->
+            <div style="background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:20px;">
+                <h3 style="font-family:'Playfair Display',serif; font-size:18px; color:var(--forest); margin-bottom:12px;">➕ Add New Food Item</h3>
+                <form method="POST" action="{% url 'admin_add_food' %}" enctype="multipart/form-data" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; align-items:end;">
+                    {% csrf_token %}
+                    <div>
+                        <label style="display:block; font-size:11px; font-weight:700; margin-bottom:4px;">Category *</label>
+                        <select name="category" required style="width:100%; padding:7px; border:1px solid var(--line); border-radius:6px; font-size:13px;">
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:11px; font-weight:700; margin-bottom:4px;">Dish Name *</label>
+                        <input type="text" name="name" required placeholder="e.g. Madurai Kari Dosa" style="width:100%; padding:7px; border:1px solid var(--line); border-radius:6px; font-size:13px;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:11px; font-weight:700; margin-bottom:4px;">Price (₹) *</label>
+                        <input type="number" name="price" required min="1" step="1" placeholder="80" style="width:100%; padding:7px; border:1px solid var(--line); border-radius:6px; font-size:13px;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:11px; font-weight:700; margin-bottom:4px;">Stock Qty *</label>
+                        <input type="number" name="stock_quantity" required min="0" step="1" value="20" style="width:100%; padding:7px; border:1px solid var(--line); border-radius:6px; font-size:13px;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:11px; font-weight:700; margin-bottom:4px;">Tag</label>
+                        <input type="text" name="tag" placeholder="Special / Best Seller" style="width:100%; padding:7px; border:1px solid var(--line); border-radius:6px; font-size:13px;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:11px; font-weight:700; margin-bottom:4px;">Food Image</label>
+                        <input type="file" name="image" accept="image/*" style="width:100%; font-size:11px;">
+                    </div>
+                    <div>
+                        <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; margin-bottom:6px;">
+                            <input type="checkbox" name="is_vegetarian" checked> Vegetarian
+                        </label>
+                        <input type="text" name="description" placeholder="Short description..." style="width:100%; padding:7px; border:1px solid var(--line); border-radius:6px; font-size:12px;">
+                    </div>
+                    <div>
+                        <button type="submit" class="btn-status-save" style="width:100%; padding:9px; background:var(--primary);">+ Add Dish</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Category</th>
+                            <th>Dish Name</th>
+                            <th>Stock Status</th>
+                            <th>Availability</th>
+                            <th>Stock Qty, Price (₹) &amp; Image Upload</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dish in foods %}
+                        <tr class="admin-food-row" data-stock-state="{% if dish.is_out_of_stock %}out{% elif dish.is_low_stock %}low{% else %}instock{% endif %}">
+                            <td>
+                                <img src="{{ dish.display_image_url }}" alt="{{ dish.name }}" style="width:46px; height:46px; object-fit:cover; border-radius:8px; border:1px solid var(--line);">
+                            </td>
+                            <td><strong>{{ dish.category.name }}</strong></td>
+                            <td>
+                                <strong>{{ dish.name }}</strong>
+                                <div style="font-size:11px; color:var(--muted);">
+                                    {% if dish.is_vegetarian %}🌱 Veg{% else %}🍗 Non-Veg{% endif %}
+                                    {% if dish.tag %} · {{ dish.tag }}{% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                {% if dish.is_out_of_stock %}
+                                <span class="badge badge-cancelled">Out of Stock (0)</span>
+                                {% elif dish.is_low_stock %}
+                                <span class="badge badge-pending">Low: {{ dish.available_stock }} left</span>
+                                {% else %}
+                                <span class="badge badge-delivered">In Stock: {{ dish.available_stock }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="POST" action="{% url 'admin_toggle_food' dish.id %}">
+                                    {% csrf_token %}
+                                    {% if dish.is_available %}
+                                    <button type="submit" class="btn-toggle-avail btn-avail">✅ Active</button>
+                                    {% else %}
+                                    <button type="submit" class="btn-toggle-avail btn-soldout">❌ Disabled</button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                            <td>
+                                <form method="POST" action="{% url 'admin_update_stock' dish.id %}" enctype="multipart/form-data" class="price-form" style="flex-wrap:wrap;">
+                                    {% csrf_token %}
+                                    <label style="font-size:11px; color:var(--muted);">Stock:
+                                        <input type="number" name="stock_quantity" value="{{ dish.stock_quantity }}" min="0" step="1" class="price-input" style="width:58px;">
+                                    </label>
+                                    <label style="font-size:11px; color:var(--muted);">₹:
+                                        <input type="number" name="price" value="{{ dish.price|floatformat:0 }}" min="1" step="1" class="price-input" style="width:62px;">
+                                    </label>
+                                    <input type="file" name="image" accept="image/*" title="Upload new image" style="font-size:11px; width:145px;">
+                                    <button type="submit" class="btn-status-save">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" style="text-align:center; padding:30px; color:var(--muted);">No food items found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 3: MEAL SUBSCRIPTIONS -->
+        <div id="tab-subs" class="tab-pane">
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Sub #</th>
+                            <th>Customer</th>
+                            <th>Plan</th>
+                            <th>Validity Period</th>
+                            <th>Meals Remaining</th>
+                            <th>Fulfilment</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sub in subscriptions %}
+                        <tr>
+                            <td><code>{{ sub.subscription_number }}</code></td>
+                            <td><strong>{{ sub.user.username }}</strong></td>
+                            <td>{{ sub.plan.name }}</td>
+                            <td>{{ sub.start_date }} to {{ sub.end_date }}</td>
+                            <td>
+                                <strong>{{ sub.remaining_meals }}</strong> / {{ sub.total_meals }} meals
+                            </td>
+                            <td>{{ sub.fulfilment|title }}</td>
+                            <td>
+                                <span class="badge badge-active">{{ sub.status }}</span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--muted);">No active subscriptions found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 4: CUSTOMERS -->
+        <div id="tab-customers" class="tab-pane">
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Mobile Number</th>
+                            <th>City</th>
+                            <th>Delivery Address</th>
+                            <th>Map Coordinates</th>
+                            <th>Wallet Balance</th>
+                            <th>Total Orders</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cust in customers %}
+                        <tr>
+                            <td><strong>{{ cust.user.username }}</strong></td>
+                            <td>{{ cust.phone_number }}</td>
+                            <td>{{ cust.city }}</td>
+                            <td>{{ cust.address }}</td>
+                            <td>
+                                {% if cust.latitude and cust.longitude %}
+                                <a href="https://www.openstreetmap.org/?mlat={{ cust.latitude }}&mlon={{ cust.longitude }}#map=16/{{ cust.latitude }}/{{ cust.longitude }}" target="_blank" style="color:var(--primary); font-size:12px; text-decoration:none;">
+                                    📍 {{ cust.latitude|floatformat:4 }}, {{ cust.longitude|floatformat:4 }} (OpenStreetMap ↗)
+                                </a>
+                                {% else %}
+                                <span style="color:var(--muted); font-size:12px;">Not pinned</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>₹{{ cust.credit_balance|floatformat:2 }}</strong></td>
+                            <td>{{ cust.user.orders.count }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--muted);">No registered customers.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 5: PAYMENTS -->
+        <div id="tab-payments" class="tab-pane">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+                <button type="button" class="dish-pill" style="cursor:pointer; background:var(--forest); color:#fff; border-color:var(--forest);" onclick="filterAdminPayments('all')">All ({{ payments.count }})</button>
+                <button type="button" class="dish-pill" style="cursor:pointer; background:#dcfce7; color:#166534; border-color:#86efac;" onclick="filterAdminPayments('completed')">✓ Completed ({{ successful_payments_count }})</button>
+                <button type="button" class="dish-pill" style="cursor:pointer; background:#fee2e2; color:#b91c1c; border-color:#fecaca;" onclick="filterAdminPayments('failed')">❌ Failed ({{ failed_payments_count }})</button>
+                <button type="button" class="dish-pill" style="cursor:pointer; background:#fef3c7; color:#92400e; border-color:#fde68a;" onclick="filterAdminPayments('pending')">⏳ Pending ({{ pending_payments_count }})</button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Order / Purpose</th>
+                            <th>Customer</th>
+                            <th>Razorpay Payment / Order ID</th>
+                            <th>Date &amp; Time</th>
+                            <th>Method</th>
+                            <th>Amount</th>
+                            <th>Payment Status</th>
+                            <th>Notes / Ref</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pay in payments %}
+                        <tr class="admin-payment-row" data-payment-status="{{ pay.status }}">
+                            <td>
+                                {% if pay.order %}
+                                <strong>#{{ pay.order.order_number }}</strong>
+                                <div style="font-size:11px; color:var(--muted);">Order: {{ pay.order.display_status }}</div>
+                                {% else %}
+                                <strong>{{ pay.get_payment_type_display }}</strong>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ pay.user.username }}</strong></td>
+                            <td>
+                                <code>{{ pay.razorpay_payment_id|default:pay.payment_id }}</code>
+                                {% if pay.razorpay_order_id %}
+                                <div style="font-size:10.5px; color:var(--muted);">RZP Order: {{ pay.razorpay_order_id }}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ pay.created_at|date:"d M Y, h:i A" }}</td>
+                            <td>{{ pay.get_payment_method_display }}</td>
+                            <td><strong>₹{{ pay.amount|floatformat:2 }}</strong></td>
+                            <td>
+                                {% if pay.status == 'completed' %}
+                                <span class="badge badge-delivered">✓ Completed</span>
+                                {% elif pay.status == 'failed' %}
+                                <span class="badge badge-cancelled">❌ Failed</span>
+                                {% elif pay.status == 'pending' %}
+                                <span class="badge badge-pending">⏳ Pending</span>
+                                {% else %}
+                                <span class="badge">{{ pay.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if pay.failure_reason %}
+                                <small style="color:#b91c1c;">{{ pay.failure_reason|truncatechars:40 }}</small>
+                                {% else %}
+                                <small style="color:var(--muted);">{{ pay.transaction_reference|default:'-' }}</small>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8" style="text-align:center; padding:30px; color:var(--muted);">No payment records found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ADMIN CUSTOMER DELIVERY LOCATION MAP MODAL -->
+    <div id="adminLocModal" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); z-index:2200; display:none; place-items:center; padding:18px;" onclick="if(event.target === this) closeAdminLocationModal();">
+        <div style="background:#fff; border-radius:16px; max-width:560px; width:100%; padding:24px; box-shadow:0 24px 48px rgba(0,0,0,0.25); border:1px solid var(--line); position:relative;">
+            <button type="button" onclick="closeAdminLocationModal()" style="position:absolute; top:14px; right:14px; background:#f3f4f6; border:none; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:18px;">×</button>
+            <span style="font-size:11px; font-weight:800; letter-spacing:1.2px; color:var(--primary); text-transform:uppercase;">CUSTOMER DELIVERY LOCATION</span>
+            <h3 id="adminLocTitle" style="font-family:'Playfair Display',serif; font-size:22px; color:var(--forest); margin:4px 0 8px;">Order Location</h3>
+            <p id="adminLocDetails" style="font-size:13px; color:var(--muted); line-height:1.5; margin-bottom:12px;"></p>
+            <div id="adminLocMapCanvas" style="height:280px; width:100%; border-radius:10px; border:1px solid var(--line); margin-bottom:14px; z-index:1;"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <span id="adminLocCoords" style="font-size:12px; font-weight:700; color:var(--forest);"></span>
+                <a id="adminOsmNavLink" href="#" target="_blank" style="background:var(--primary); color:#fff; padding:9px 16px; border-radius:8px; text-decoration:none; font-size:13px; font-weight:700;">
+                    Open in OpenStreetMap ↗
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <script>
+        function switchAdminTab(name) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            const tabPane = document.getElementById('tab-' + name);
+            if (tabPane) {
+                tabPane.classList.add('active');
+            }
+
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+
+        function filterAdminFoods(state) {
+            document.querySelectorAll('.admin-food-row').forEach(row => {
+                if (state === 'all' || row.dataset.stockState === state) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function filterAdminPayments(statusFilter) {
+            document.querySelectorAll('.admin-payment-row').forEach(row => {
+                if (statusFilter === 'all' || row.dataset.paymentStatus === statusFilter) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        let adminLocMap = null;
+        let adminLocMarker = null;
+        let adminDriverMarker = null;
+        let adminActiveOrderNum = null;
+
+        function openAdminLocationModal(orderNum, custName, phone, addr, lat, lng) {
+            const modal = document.getElementById('adminLocModal');
+            adminActiveOrderNum = orderNum;
+            document.getElementById('adminLocTitle').textContent = `Order #${orderNum} — ${custName}`;
+            document.getElementById('adminLocDetails').textContent = `📞 ${phone} · 📍 ${addr}`;
+            document.getElementById('adminLocCoords').textContent = `Lat: ${Number(lat).toFixed(6)}, Lng: ${Number(lng).toFixed(6)}`;
+            document.getElementById('adminOsmNavLink').href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`;
+            modal.style.display = 'grid';
+
+            const canvas = document.getElementById('adminLocMapCanvas');
+            setTimeout(() => {
+                if (typeof L !== 'undefined' && canvas) {
+                    if (adminLocMap) {
+                        adminLocMap.remove();
+                        adminLocMap = null;
+                        adminDriverMarker = null;
+                    }
+                    const dLat = Number(lat);
+                    const dLng = Number(lng);
+                    adminLocMap = L.map(canvas, { center: [dLat, dLng], zoom: 15, zoomControl: true });
+                    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                        subdomains: 'abcd',
+                        maxZoom: 20,
+                        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                    }).addTo(adminLocMap);
+                    adminLocMarker = L.marker([dLat, dLng], { title: `Order #${orderNum}` })
+                        .addTo(adminLocMap)
+                        .bindPopup(`<strong>Order #${orderNum}</strong><br>${custName}`);
+                    setTimeout(() => adminLocMap.invalidateSize(), 120);
+                } else if (canvas) {
+                    canvas.innerHTML = `
+                        <div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; background:#faf6f0; color:#575d59;">
+                            <strong style="color:#173c2e; font-size:14px;">📍 Coordinates: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}</strong>
+                            <p style="font-size:12px; margin-top:6px;">OpenStreetMap tile view unavailable offline. Click "Open in OpenStreetMap" below.</p>
+                        </div>
+                    `;
+                }
+            }, 80);
+        }
+
+        function closeAdminLocationModal() {
+            document.getElementById('adminLocModal').style.display = 'none';
+            adminActiveOrderNum = null;
+        }
+
+        setTimeout(() => {
+            if (!window.foodieSocket) return;
+            window.foodieSocket.on('delivery_location_updated', function (loc) {
+                if (!loc || !loc.order_number) return;
+                const dLat = Number(loc.latitude);
+                const dLng = Number(loc.longitude);
+                const badge = document.getElementById('admin-live-gps-' + loc.order_number);
+                if (badge) {
+                    badge.style.display = 'inline-block';
+                    badge.textContent = `🛵 Live: ${dLat.toFixed(4)}, ${dLng.toFixed(4)}`;
+                }
+                if (adminLocMap && adminActiveOrderNum === loc.order_number && typeof L !== 'undefined') {
+                    if (!adminDriverMarker) {
+                        const scooterIcon = L.divIcon({
+                            html: '<div style="font-size:22px; line-height:1;">🛵</div>',
+                            className: 'admin-driver-pin',
+                            iconSize: [26, 26],
+                            iconAnchor: [13, 13]
+                        });
+                        adminDriverMarker = L.marker([dLat, dLng], { icon: scooterIcon, title: 'Live Delivery Partner' })
+                            .addTo(adminLocMap)
+                            .bindPopup('🛵 Live Delivery Partner');
+                    } else {
+                        adminDriverMarker.setLatLng([dLat, dLng]);
+                    }
+                }
+            });
+        }, 450);
+
+        function getCookie(name) {
+            const val = document.cookie.split('; ').find(r => r.startsWith(name + '='));
+            return val ? decodeURIComponent(val.split('=')[1]) : '';
+        }
+
+        function attachAdminStatusFormHandler(form) {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const orderId = form.dataset.orderId;
+                const statusVal = form.querySelector('select[name="status"]').value;
+                try {
+                    const res = await fetch(`/owner/order/${orderId}/status/?format=json`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken'),
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({ status: statusVal })
+                    });
+                    const data = await res.json();
+                    if (data.success && data.order) {
+                        window.onRealtimeOrderStatusUpdated(data.order);
+                        if (typeof window.showRealtimeToast === 'function') {
+                            window.showRealtimeToast('Order Status Saved', data.message);
+                        }
+                    }
+                } catch (err) {
+                    form.submit();
+                }
+            });
+        }
+
+        document.querySelectorAll('.admin-status-form').forEach(attachAdminStatusFormHandler);
+
+        // Live Socket.IO New Order Row Injection on Admin Dashboard
+        window.onRealtimeNewOrder = function (order) {
+            const tbody = document.getElementById('adminOrdersTableBody');
+            if (!tbody) return;
+            const noOrdersRow = document.getElementById('adminNoOrdersRow');
+            if (noOrdersRow) noOrdersRow.remove();
+            if (document.getElementById('admin-order-row-' + order.order_number)) return;
+
+            const itemsHtml = (order.items || []).map(i => `<li>${i.name} x ${i.quantity}</li>`).join('');
+            const locHtml = (order.fulfilment === 'delivery' && order.delivery_latitude && order.delivery_longitude)
+                ? `<div style="margin-top:4px;"><a href="https://www.openstreetmap.org/?mlat=${order.delivery_latitude}&mlon=${order.delivery_longitude}#map=16/${order.delivery_latitude}/${order.delivery_longitude}" target="_blank" style="font-size:11px; font-weight:700; color:#173c2e;">📍 OpenStreetMap ↗</a></div>`
+                : '';
+            const tr = document.createElement('tr');
+            tr.id = 'admin-order-row-' + order.order_number;
+            tr.dataset.orderNumber = order.order_number;
+            tr.style.background = '#fffbeb';
+            tr.innerHTML = `
+                <td><strong>#${order.order_number}</strong></td>
+                <td><strong>${order.customer_name}</strong><br><small style="color:var(--muted);">${order.phone_number}</small></td>
+                <td>${order.order_date}</td>
+                <td><strong>${order.fulfilment_display}</strong><br><small style="color:var(--muted);">${order.delivery_address || 'Kitchen Pickup'}</small>${locHtml}</td>
+                <td><ul style="list-style:none; padding:0; margin:0; font-size:12px;">${itemsHtml}</ul></td>
+                <td><strong>₹${Number(order.total_amount).toFixed(2)}</strong></td>
+                <td>${order.payment_method}<br><small style="color:var(--muted);">(${order.payment_mode})</small></td>
+                <td><span class="badge order-status-pill badge-pending">${order.display_status}</span></td>
+                <td>
+                    <form method="POST" action="/owner/order/${order.order_id}/status/" class="admin-status-form" data-order-id="${order.order_id}" style="display:flex; gap:6px;">
+                        <select name="status" style="padding:4px 6px; font-size:12px; border-radius:6px; border:1px solid var(--line);">
+                            <option value="Order Placed" selected>Order Placed</option>
+                            <option value="Order Confirmed">Order Confirmed</option>
+                            <option value="Preparing">Preparing</option>
+                            <option value="Ready for Pickup">Ready for Pickup</option>
+                            <option value="Out for Delivery">Out for Delivery</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                        <button type="submit" class="btn-status-save">Save</button>
+                    </form>
+                </td>
+            `;
+            tbody.prepend(tr);
+            attachAdminStatusFormHandler(tr.querySelector('.admin-status-form'));
+        };
+
+        window.onRealtimeOrderStatusUpdated = function (order) {
+            const row = document.getElementById('admin-order-row-' + order.order_number);
+            if (!row) return;
+            const pill = row.querySelector('.order-status-pill');
+            if (pill) {
+                pill.textContent = order.display_status;
+                pill.className = 'badge order-status-pill';
+                if (order.display_status === 'Delivered') pill.classList.add('badge-delivered');
+                else if (order.display_status === 'Cancelled') pill.classList.add('badge-cancelled');
+                else if (order.display_status === 'Preparing') pill.classList.add('badge-preparing');
+                else if (order.display_status === 'Out for Delivery') pill.classList.add('badge-out_for_delivery');
+                else if (order.display_status === 'Order Confirmed' || order.display_status === 'Ready for Pickup') pill.classList.add('badge-confirmed');
+                else pill.classList.add('badge-pending');
+            }
+            const sel = row.querySelector('select[name="status"]');
+            if (sel) sel.value = order.display_status;
+        };
+    </script>
+</body>
+</html>

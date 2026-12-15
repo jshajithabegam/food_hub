@@ -1,0 +1,673 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Registration | FoodieHub – Taste of Madurai</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #e65c23;
+            --primary-dark: #c94a17;
+            --forest: #173c2e;
+            --cream: #fffaf3;
+            --card-bg: #ffffff;
+            --ink: #1f2421;
+            --muted: #6f7471;
+            --line: #ebdccf;
+            --border-radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #fdf6ee;
+            background-image: radial-gradient(#e65c2310 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 40px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 520px;
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: var(--border-radius);
+            box-shadow: 0 15px 45px rgba(230, 92, 35, 0.08);
+            padding: 36px 32px;
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--forest);
+        }
+
+        .brand-badge {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary), #f5844c);
+            color: white;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 22px;
+            box-shadow: 0 6px 15px rgba(230, 92, 35, 0.3);
+        }
+
+        .brand-text strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            line-height: 1.2;
+            color: var(--forest);
+        }
+
+        .brand-text small {
+            font-size: 9px;
+            letter-spacing: 1.8px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            margin-top: 14px;
+            color: var(--forest);
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .alert-error {
+            background: #fde8e8;
+            color: #b91c1c;
+            border: 1px solid #f8b4b4;
+        }
+
+        .alert-success {
+            background: #def7ec;
+            color: #03543f;
+            border: 1px solid #bcf0da;
+        }
+
+        .alert-info {
+            background: #e1effe;
+            color: #1e429f;
+            border: 1px solid #b3c5ff;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+            color: #374151;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--line);
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 14px;
+            background: #fffdfa;
+            color: var(--ink);
+            transition: all 0.2s ease;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(230, 92, 35, 0.12);
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .field-error {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        .map-section {
+            margin: 20px 0 10px;
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .map-header {
+            padding: 12px 14px;
+            background: #fff7ee;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .map-header span {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .locate-btn {
+            background: white;
+            border: 1px solid var(--primary);
+            color: var(--primary-dark);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .locate-btn:hover {
+            background: #fff0e6;
+        }
+
+        #map {
+            height: 240px;
+            width: 100%;
+        }
+
+        .map-status {
+            padding: 9px 14px;
+            font-size: 12px;
+            background: #fafaf9;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .map-status.active {
+            background: #eefbf4;
+            color: #166534;
+            font-weight: 500;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 4px 14px rgba(230, 92, 35, 0.35);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(230, 92, 35, 0.45);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .auth-footer a {
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 520px) {
+            .auth-wrapper {
+                padding: 26px 20px;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-wrapper">
+    <div class="brand-header">
+        <a href="{% url 'home' %}" class="brand-logo">
+            <span class="brand-badge">F</span>
+            <span class="brand-text">
+                <strong>FoodieHub</strong>
+                <small>TASTE OF MADURAI</small>
+            </span>
+        </a>
+        <h1>Create Account</h1>
+        <p class="subtitle">Fresh home-cooked food delivered to your doorstep</p>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" id="regForm">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}
+            <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.phone_number.id_for_label }}">
+                Mobile Number (+91 India)
+                <span id="phoneVerifyBadge" style="margin-left:8px; font-size:11px; padding:2px 8px; border-radius:999px; font-weight:700; {% if verified_phone %}background:#def7ec; color:#03543f;{% else %}background:#fef3c7; color:#92400e;{% endif %}">
+                    {% if verified_phone %}✓ Verified{% else %}⏳ Verification Required{% endif %}
+                </span>
+            </label>
+            <div style="display:flex; gap:8px; align-items:stretch;">
+                <span style="display:inline-flex; align-items:center; padding:0 12px; background:#fff7ee; border:1.5px solid var(--line); border-radius:9px; font-weight:700; font-size:14px; color:var(--forest);">+91</span>
+                <div style="flex:1;">
+                    {{ form.phone_number }}
+                </div>
+                <button type="button" id="sendOtpBtn" style="padding:0 16px; border:none; border-radius:9px; background:var(--forest); color:#fff; font-weight:700; font-size:13px; cursor:pointer; white-space:nowrap;">
+                    {% if verified_phone %}Verified ✓{% else %}Send OTP{% endif %}
+                </button>
+            </div>
+            <div id="otpInlineFeedback" style="font-size:12px; margin-top:6px; display:none;"></div>
+            <small style="display:block; color:var(--muted); font-size:11px; margin-top:4px;">Enter your 10-digit Indian mobile number and verify via Twilio SMS OTP before creating your account.</small>
+            {% for error in form.phone_number.errors %}
+            <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                {{ form.password }}
+                {% for error in form.password.errors %}
+                <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
+                {{ form.confirm_password }}
+                {% for error in form.confirm_password.errors %}
+                <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.address.id_for_label }}">Street / Delivery Address</label>
+            {{ form.address }}
+            {% for error in form.address.errors %}
+            <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.city.id_for_label }}">City</label>
+            {{ form.city }}
+            {% for error in form.city.errors %}
+            <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        {{ form.latitude }}
+        {{ form.longitude }}
+        {{ form.location_confirmed }}
+
+        <!-- Interactive Google Maps / Live Location Picker -->
+        {% include 'food/_location_picker.html' %}
+
+        <button type="submit" class="submit-btn" id="registerSubmitBtn">Create Verified Account →</button>
+    </form>
+
+    <!-- TWILIO VERIFY OTP POPUP MODAL -->
+    <div id="otpModal" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); z-index:2000; display:none; place-items:center; padding:18px;">
+        <div style="background:#fff; border-radius:16px; max-width:410px; width:100%; padding:28px 24px; box-shadow:0 24px 48px rgba(0,0,0,0.25); text-align:center; border:1px solid var(--line); position:relative;">
+            <button type="button" id="closeOtpModalBtn" aria-label="Close OTP Popup" style="position:absolute; top:14px; right:14px; background:#f3f4f6; border:none; width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:17px;">×</button>
+            <div style="width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg, var(--primary), #f5844c); color:#fff; display:grid; place-items:center; font-size:20px; margin:0 auto 12px;">📲</div>
+            <h3 style="font-family:'Playfair Display', serif; font-size:22px; color:var(--forest); margin-bottom:6px;">Verify Mobile Number</h3>
+            <p style="font-size:13px; color:var(--muted); line-height:1.5; margin-bottom:14px;">
+                Enter the 6-digit SMS OTP sent via Twilio Verify to <strong id="otpMaskedPhone" style="color:var(--forest);">+91</strong>
+            </p>
+            <div id="otpModalMsg" style="display:none; padding:10px 12px; border-radius:8px; font-size:12.5px; margin-bottom:14px; text-align:left;"></div>
+            <input type="text" id="otpCodeInput" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="••••••" autocomplete="one-time-code"
+                   style="width:100%; padding:14px; font-size:24px; font-weight:800; letter-spacing:10px; text-align:center; border:2px solid var(--line); border-radius:10px; margin-bottom:14px;">
+            <button type="button" id="verifyOtpConfirmBtn" class="submit-btn" style="margin-top:0;">Verify OTP ✓</button>
+            <div style="margin-top:16px; font-size:12.5px; color:var(--muted);">
+                Didn't receive the SMS?
+                <button type="button" id="resendOtpModalBtn" disabled style="background:none; border:none; color:var(--primary); font-weight:700; cursor:pointer; text-decoration:underline;">Resend OTP</button>
+                <div id="otpCountdownText" style="margin-top:4px; font-size:12px;">Resend available in <b id="otpCountdownSec">45</b>s</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-footer">
+        Already have an account? <a href="{% url 'login' %}">Sign In</a> &nbsp;•&nbsp; <a href="{% url 'home' %}">Back to Home</a>
+        <div style="margin-top:14px; font-size:12px; color:#888;">
+            📍 Jaihindpuram, Madurai, Tamil Nadu, India &nbsp;•&nbsp; 📞 <a href="tel:6382787365" style="color:var(--primary); font-weight:700; text-decoration:none;">6382787365</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    if (typeof window.initFoodieLocationPicker === 'function') {
+        window.initFoodieLocationPicker({
+            latId: 'id_latitude',
+            lngId: 'id_longitude',
+            confirmedId: 'id_location_confirmed',
+            addressId: 'id_address',
+            cityId: 'id_city',
+            defaultLat: 9.9252,
+            defaultLng: 78.1198
+        });
+    }
+
+    // =========================================================================
+    // TWILIO VERIFY OTP REGISTRATION WORKFLOW
+    // =========================================================================
+    const phoneInput = document.getElementById('id_phone_number');
+    const sendOtpBtn = document.getElementById('sendOtpBtn');
+    const verifyBadge = document.getElementById('phoneVerifyBadge');
+    const inlineFeedback = document.getElementById('otpInlineFeedback');
+    const regForm = document.getElementById('regForm');
+
+    const otpModal = document.getElementById('otpModal');
+    const closeOtpModalBtn = document.getElementById('closeOtpModalBtn');
+    const otpMaskedPhone = document.getElementById('otpMaskedPhone');
+    const otpModalMsg = document.getElementById('otpModalMsg');
+    const otpCodeInput = document.getElementById('otpCodeInput');
+    const verifyOtpConfirmBtn = document.getElementById('verifyOtpConfirmBtn');
+    const resendOtpModalBtn = document.getElementById('resendOtpModalBtn');
+    const otpCountdownText = document.getElementById('otpCountdownText');
+    const otpCountdownSec = document.getElementById('otpCountdownSec');
+
+    let verifiedPhoneValue = "{{ verified_phone|default:''|escapejs }}";
+    let countdownTimer = null;
+
+    function getCsrfToken() {
+        const input = regForm.querySelector('input[name="csrfmiddlewaretoken"]');
+        return input ? input.value : '';
+    }
+
+    function normalizeTenDigits(val) {
+        let digits = (val || '').replace(/[\s\-\(\)\.]/g, '');
+        if (digits.startsWith('+91')) digits = digits.slice(3);
+        else if (digits.startsWith('91') && digits.length === 12) digits = digits.slice(2);
+        else if (digits.startsWith('0') && digits.length === 11) digits = digits.slice(1);
+        return digits;
+    }
+
+    function showInlineMsg(msg, isSuccess) {
+        inlineFeedback.style.display = 'block';
+        inlineFeedback.style.color = isSuccess ? '#03543f' : '#b91c1c';
+        inlineFeedback.style.fontWeight = '600';
+        inlineFeedback.textContent = msg;
+    }
+
+    function showModalMsg(msg, isSuccess) {
+        otpModalMsg.style.display = 'block';
+        otpModalMsg.style.background = isSuccess ? '#def7ec' : '#fde8e8';
+        otpModalMsg.style.color = isSuccess ? '#03543f' : '#b91c1c';
+        otpModalMsg.style.border = isSuccess ? '1px solid #bcf0da' : '1px solid #f8b4b4';
+        otpModalMsg.textContent = msg;
+    }
+
+    function setVerifiedUI(isVerified, phoneTen) {
+        if (isVerified) {
+            verifiedPhoneValue = phoneTen;
+            verifyBadge.textContent = '✓ Verified';
+            verifyBadge.style.background = '#def7ec';
+            verifyBadge.style.color = '#03543f';
+            sendOtpBtn.textContent = 'Verified ✓';
+            sendOtpBtn.style.background = '#15803d';
+        } else {
+            verifiedPhoneValue = '';
+            verifyBadge.textContent = '⏳ Verification Required';
+            verifyBadge.style.background = '#fef3c7';
+            verifyBadge.style.color = '#92400e';
+            sendOtpBtn.textContent = 'Send OTP';
+            sendOtpBtn.style.background = 'var(--forest)';
+        }
+    }
+
+    function startResendCountdown(seconds) {
+        if (countdownTimer) clearInterval(countdownTimer);
+        let left = parseInt(seconds || 45, 10);
+        resendOtpModalBtn.disabled = true;
+        resendOtpModalBtn.style.opacity = '0.45';
+        otpCountdownText.innerHTML = `Resend available in <b id="otpCountdownSec">${left}</b>s`;
+
+        countdownTimer = setInterval(() => {
+            left--;
+            const secEl = document.getElementById('otpCountdownSec');
+            if (secEl) secEl.textContent = left;
+            if (left <= 0) {
+                clearInterval(countdownTimer);
+                resendOtpModalBtn.disabled = false;
+                resendOtpModalBtn.style.opacity = '1';
+                otpCountdownText.textContent = 'You can resend the OTP now.';
+            }
+        }, 1000);
+    }
+
+    async function requestOtpDispatch(fromModal) {
+        const rawPhone = phoneInput.value.trim();
+        const digits = normalizeTenDigits(rawPhone);
+        if (!/^[6-9]\d{9}$/.test(digits)) {
+            const err = 'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.';
+            if (fromModal) showModalMsg(err, false);
+            else showInlineMsg(err, false);
+            phoneInput.focus();
+            return;
+        }
+
+        const btn = fromModal ? resendOtpModalBtn : sendOtpBtn;
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+
+        try {
+            const res = await fetch("{% url 'send_registration_otp' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ phone_number: rawPhone })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                const msg = data.error || 'Failed to send OTP.';
+                showInlineMsg(msg, false);
+                if (fromModal || data.retry_after) {
+                    if (otpModal.style.display === 'grid') showModalMsg(msg, false);
+                }
+                if (data.retry_after) {
+                    otpMaskedPhone.textContent = '+91 ' + digits;
+                    otpModal.style.display = 'grid';
+                    showModalMsg(msg, false);
+                    startResendCountdown(data.retry_after);
+                }
+                return;
+            }
+
+            otpMaskedPhone.textContent = data.masked_phone || data.phone_e164;
+            otpCodeInput.value = '';
+            otpModal.style.display = 'grid';
+            showModalMsg(data.message, true);
+            showInlineMsg(data.message, true);
+            startResendCountdown(data.cooldown_seconds || 45);
+            otpCodeInput.focus();
+        } catch (err) {
+            showInlineMsg('Network error sending OTP. Please try again.', false);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = origText;
+        }
+    }
+
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function () {
+            const currentDigits = normalizeTenDigits(phoneInput.value);
+            if (verifiedPhoneValue && currentDigits !== verifiedPhoneValue) {
+                setVerifiedUI(false, '');
+                showInlineMsg('Phone number changed — please verify the new number with OTP.', false);
+            }
+        });
+    }
+
+    if (sendOtpBtn) {
+        sendOtpBtn.addEventListener('click', function () {
+            requestOtpDispatch(false);
+        });
+    }
+
+    if (resendOtpModalBtn) {
+        resendOtpModalBtn.addEventListener('click', function () {
+            requestOtpDispatch(true);
+        });
+    }
+
+    if (closeOtpModalBtn) {
+        closeOtpModalBtn.addEventListener('click', function () {
+            otpModal.style.display = 'none';
+        });
+    }
+
+    if (verifyOtpConfirmBtn) {
+        verifyOtpConfirmBtn.addEventListener('click', async function () {
+            const code = otpCodeInput.value.trim();
+            if (!/^\d{6}$/.test(code)) {
+                showModalMsg('Please enter the 6-digit numeric OTP code.', false);
+                otpCodeInput.focus();
+                return;
+            }
+
+            verifyOtpConfirmBtn.disabled = true;
+            verifyOtpConfirmBtn.textContent = 'Verifying...';
+            try {
+                const res = await fetch("{% url 'verify_registration_otp' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken(),
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({
+                        phone_number: phoneInput.value.trim(),
+                        otp_code: code
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.verified) {
+                    showModalMsg(data.error || 'OTP verification failed.', false);
+                    return;
+                }
+
+                setVerifiedUI(true, data.phone_national);
+                showModalMsg(data.message, true);
+                showInlineMsg('✓ ' + data.message, true);
+                setTimeout(() => {
+                    otpModal.style.display = 'none';
+                }, 900);
+            } catch (err) {
+                showModalMsg('Network error verifying OTP. Please try again.', false);
+            } finally {
+                verifyOtpConfirmBtn.disabled = false;
+                verifyOtpConfirmBtn.textContent = 'Verify OTP ✓';
+            }
+        });
+    }
+
+    if (regForm) {
+        regForm.addEventListener('submit', function (e) {
+            const currentDigits = normalizeTenDigits(phoneInput.value);
+            if (!verifiedPhoneValue || currentDigits !== verifiedPhoneValue) {
+                e.preventDefault();
+                showInlineMsg('Please click "Send OTP" and verify your mobile number before registering.', false);
+                sendOtpBtn.focus();
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
